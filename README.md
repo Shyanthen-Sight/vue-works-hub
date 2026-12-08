@@ -57,4 +57,5 @@ npm run dev
 - 根目录 `.gitignore` 前后端共用，凭证文件（`.env`、`application-local.yml`）不入库
 - 契约变更先改飞书文档，再同步 `src/types/index.ts` 与 `docs/api.md`
 - 全局样式写 `frontend/src/style.css`，组件样式写 `.vue` 的 `<style scoped>`
-- 分支：从 `main` 切 `frontend/*` / `backend/*`，完成后 PR 合并
+- 分支：GitHub Flow，从 `main` 切 `frontend/*` / `backend/*`，PR 合并后删除源分支；命名、目录所有权、PR 规范见 [CONTRIBUTING.md](CONTRIBUTING.md)
+- 代码归属与 PR 模板见 `.github/CODEOWNERS`、`.github/pull_request_template.md`（Free 私有仓库暂不生效，升级 Pro 后启用）
