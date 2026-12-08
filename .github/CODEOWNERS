@@ -1,8 +1,8 @@
 # 代码归属：PR 改动对应路径时，GitHub 自动请求这些人为评审者。
 #
-# ⚠️ 当前仓库是 GitHub Free 私有仓库，CODEOWNERS 暂不生效。
-# 申请 Student Developer Pack 免费升级到 GitHub Pro 后才会自动指派。
-# 升级前请把下面 @BACKEND_OWNER 替换成后端同学的 GitHub 用户名（需有 write 权限）。
+# 状态：仓库 owner 已升级 GitHub Pro，私有仓库的 CODEOWNERS 现已生效。
+# 本文件必须在 PR 的 base branch（main）上才会触发自动请求评审。
+# @BACKEND_OWNER 待替换成后端同学的 GitHub 用户名（需有 write 权限）。
 #
 # 规则：最后一条匹配的优先；不设全局 * 兜底，避免「作者是自己的 owner」导致无法合并。
 

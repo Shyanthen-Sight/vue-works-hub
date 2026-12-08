@@ -8,11 +8,11 @@ export function mockResult<T>(data: T, message = 'ok'): Result<T> {
 
 /**
  * Mock 骨架，由 VITE_USE_MOCK=true 启用。
- * 业务接口按 docs/api.md 逐条在此注册，例如：
+ * 业务接口按飞书「3 接口详情」逐条在此注册，例如：
  *   Mock.mock('/api/xxx', 'get', () => mockResult({ ... }))
  * 不要用统一兜底响应代替真实字段，否则会掩盖联调问题。
  */
 export function setupMock(): void {
   Mock.setup({ timeout: '200-500' })
-  console.info('[mock] 骨架已启用，请按 docs/api.md 注册接口')
+  console.info('[mock] 骨架已启用，请按飞书「3 接口详情」注册接口')
 }
