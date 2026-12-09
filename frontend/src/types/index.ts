@@ -1,68 +1,202 @@
-/**
- * 前后端协议层类型（骨架）
- *
- * 字段级定义以飞书「二.接口文档」v3.0 为唯一权威源（仓库不保存文档副本）。
- * 下面 Result / PageBean 的字段名若与契约不一致，只改这一处即可全局生效。
- * Work / PreviewInfo / ResourceItem / ScoreSummary 等业务实体在写页面时
- * 按契约逐字段补齐，不要凭猜测命名。
- */
-
-/** 统一响应包装：HTTP status 与 Result.code 双轨判定 */
+/** 1.3 Result 统一响应包装 */
 export interface Result<T> {
   code: number
-  message: string
+  msg: string
   data: T
 }
 
-/** 分页响应包装 */
+/** 1.3 PageBean 分页响应包装 */
 export interface PageBean<T> {
   total: number
   list: T[]
-  pageNum: number
-  pageSize: number
 }
 
-/** 分页请求参数 */
+/** 1.8 PageQuery 分页请求参数 */
 export interface PageQuery {
   pageNum: number
   pageSize: number
-  [key: string]: string | number | boolean | undefined
 }
 
-/** 业务成功码 */
-export const SUCCESS_CODE = 0
+/** 1.3 SUCCESS_CODE 业务成功码 */
+export const SUCCESS_CODE = 1
 
-/** 未登录 / 登录态失效 */
+/** 1.3 UNAUTHORIZED_STATUS 未登录状态码 */
 export const UNAUTHORIZED_STATUS = 401
 
-/** 登录态载荷 */
+/** 1.5 Role 用户角色 */
+export type Role = 'student' | 'admin'
+
+/** 3.1 SessionPayload 本地登录态 */
 export interface SessionPayload {
   token: string
   userId?: number
-  role?: string
+  role?: Role
 }
 
-/** 文件上传结果：契约返回 fileId，封面字段为 coverFileId */
-export interface UploadResult {
-  fileId: number
-  coverFileId?: number
+/** 4.1 LoginUser 登录用户对象 */
+export interface LoginUser {
+  token?: string
+  userId: number
+  username: string
+  realName: string
+  role: Role
 }
 
-/** 作品实体占位：已知字段先落地，其余按飞书 v3.0 契约补齐 */
+/** 4.8 Tag 标签对象 */
+export interface Tag {
+  id: number
+  name: string
+}
+
+/** 4.2 TaskStatus 任务状态 */
+export type TaskStatus = 'open' | 'closed'
+
+/** 4.2 Task 任务对象 */
+export interface Task {
+  id: number
+  title: string
+  description: string
+  deadline: string
+  creatorId: number
+  creatorName: string
+  categoryId: number | null
+  status: TaskStatus
+  workCount: number
+  createTime: string
+}
+
+/** 4.4 FileType 上传文件类型 */
+export type FileType = 'zip' | 'image'
+
+/** 4.4 FileUploadResult 文件上传结果 */
+export interface FileUploadResult {
+  fileId: string
+  fileName: string
+  size: number
+  type: FileType
+  taskId: number
+}
+
+/** 4.3 WorkStatus 作品状态 */
+export type WorkStatus = 'pending' | 'passed' | 'excellent' | 'offline'
+
+/** 4.3 Work 作品对象 */
 export interface Work {
   id: number
-  liked?: boolean
-  sortOrder?: number
-  coverFileId?: number
-  fileId?: number
-  [key: string]: unknown
+  taskId: number
+  taskTitle: string
+  title: string
+  description: string
+  coverFileId: string | null
+  fileId: string
+  status: WorkStatus
+  studentId: number
+  studentName: string
+  categoryId: number
+  tags: Tag[]
+  avgScore: number
+  viewCount: number
+  likeCount: number
+  liked: boolean
+  createTime: string
 }
 
-/** 预览信息占位：按飞书 v3.0 契约补齐 */
-export type PreviewInfo = Record<string, unknown>
+/** 4.5 ScoreRecord 评分明细对象 */
+export interface ScoreRecord {
+  id: number
+  workId: number
+  raterId: number
+  raterName: string
+  uiUx: number
+  codeQuality: number
+  completeness: number
+  innovation: number
+  avgScore: number
+  createTime: string
+}
 
-/** 资源项占位：按飞书 v3.0 契约补齐 */
-export type ResourceItem = Record<string, unknown>
+/** 4.6 Comment 评论对象 */
+export interface Comment {
+  id: number
+  workId: number
+  userId: number
+  username: string
+  content: string
+  createTime: string
+}
 
-/** 评分汇总占位：按飞书 v3.0 契约补齐 */
-export type ScoreSummary = Record<string, unknown>
+/** 4.7 Category 分类对象 */
+export interface Category {
+  id: number
+  name: string
+  parentId: number
+  sort: number
+  children: Category[]
+}
+
+/** 4.9 MonthlyTrendItem 月度提交趋势元素 */
+export interface MonthlyTrendItem {
+  month: string
+  count: number
+}
+
+/** 4.9 CategoryDistributionItem 分类分布元素 */
+export interface CategoryDistributionItem {
+  name: string
+  value: number
+}
+
+/** 4.9 HotRankingItem 热度排行元素 */
+export interface HotRankingItem {
+  workId: number
+  title: string
+  viewCount: number
+  likeCount: number
+}
+
+/** 4.9 TagCloudItem 标签词频元素 */
+export interface TagCloudItem {
+  name: string
+  value: number
+}
+
+/** 4.9 Dashboard 看板对象 */
+export interface Dashboard {
+  workTotal: number
+  pendingCount: number
+  passedCount: number
+  excellentCount: number
+  monthlyTrend: MonthlyTrendItem[]
+  categoryDistribution: CategoryDistributionItem[]
+  hotRanking: HotRankingItem[]
+  tagCloud: TagCloudItem[]
+}
+
+/** 4.10 PreviewInfo 预览信息 */
+export interface PreviewInfo {
+  entryUrl: string
+  sandbox: boolean
+  expiresIn: number
+}
+
+/** 4.11 ResourceType 服务器资源类型 */
+export type ResourceType = 'document' | 'image' | 'video' | 'archive' | 'other'
+
+/** 4.11 ResourceItem 服务器资源对象 */
+export interface ResourceItem {
+  id: string
+  name: string
+  type: ResourceType
+  url: string
+  size: number
+  description: string
+  updatedAt: string
+}
+
+/** 4.12 ScoreSummary 评分汇总 */
+export interface ScoreSummary {
+  workId: number
+  avgScore: number
+  scoreCount: number
+  records: ScoreRecord[]
+}

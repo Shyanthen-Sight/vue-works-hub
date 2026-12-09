@@ -1,9 +1,9 @@
 import Mock from 'mockjs'
 import { SUCCESS_CODE, type Result } from '@/types'
 
-/** 构造符合契约的 Mock 响应 */
-export function mockResult<T>(data: T, message = 'ok'): Result<T> {
-  return { code: SUCCESS_CODE, message, data }
+/** 构造符合契约的 Mock 响应（字段是 msg，不是 message） */
+export function mockResult<T>(data: T, msg = 'success'): Result<T> {
+  return { code: SUCCESS_CODE, msg, data }
 }
 
 /**

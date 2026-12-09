@@ -9,6 +9,7 @@ export const useUserStore = defineStore('user', () => {
   const userId = ref<number | null>(null)
   const role = ref<string>('')
 
+  // 保存登录持久会话信息
   function setSession(payload: SessionPayload): void {
     token.value = payload.token
     localStorage.setItem(TOKEN_KEY, payload.token)
