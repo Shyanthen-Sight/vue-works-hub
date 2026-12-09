@@ -29,10 +29,11 @@ request.interceptors.response.use(
     }
     const body = response.data as Result<unknown>
     if (body && typeof body.code === 'number' && body.code !== SUCCESS_CODE) {
-      ElMessage.error(body.message || '请求失败')
-      return Promise.reject(new Error(body.message || `code ${body.code}`))
+      ElMessage.error(body.msg || '请求失败')
+      return Promise.reject(new Error(body.msg || `code ${body.code}`))
     }
-    return response.data
+    // 契约 1.3：拦截器解包，业务层直接拿到 data，而不是整个 Result 包装
+    return body.data
   },
   (error: AxiosError<Result<unknown>>) => {
     if (error.response?.status === UNAUTHORIZED_STATUS) {
@@ -42,7 +43,7 @@ request.interceptors.response.use(
         window.location.assign('/login')
       }
     } else {
-      ElMessage.error(error.response?.data?.message || error.message || '网络异常')
+      ElMessage.error(error.response?.data?.msg || error.message || '网络异常')
     }
     return Promise.reject(error)
   },
