@@ -1,14 +1,26 @@
 <script setup lang="ts">
-import { useUserStore } from '@/stores/user'
+import { ref, onMounted } from 'vue'
+import { getCurrentUser } from '@/api/auth'
+import type { LoginUser } from '@/types'
 
-const user = useUserStore()
+const currentUser = ref<LoginUser | null>(null)
+
+onMounted(async () => {
+  try {
+    currentUser.value = await getCurrentUser()
+  } catch {
+    currentUser.value = null
+  }
+})
 </script>
 
 <template>
   <section class="page">
-    <h1>首页占位</h1>
-    <p>登录态：{{ user.token ? '已登录' : '未登录' }}</p>
-    <p>业务页面按飞书「二.接口文档」v3.0 实现。</p>
+    <h1>首页</h1>
+    <p v-if="currentUser">
+      欢迎，{{ currentUser.realName }}（{{ currentUser.role === 'admin' ? '老师' : '学生' }}）
+    </p>
+    <p v-else>正在加载用户信息…</p>
   </section>
 </template>
 
