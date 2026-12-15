@@ -1,62 +1,26 @@
 <script setup lang="ts">
-import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import gsap from 'gsap'
-import { SplitText } from 'gsap/SplitText'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import '@fontsource/noto-sans-sc/400.css'
 import '@fontsource/noto-sans-sc/700.css'
 import WavesBackground from '@/components/WavesBackground.vue'
 import LoginForm from '@/components/LoginForm.vue'
-
-gsap.registerPlugin(SplitText)
+import { useIntroAnimation } from '@/composables/useIntroAnimation'
 
 // 背景就绪前整页透明，收到背景 ready 后一次性淡入，避免「内容先出、背景后铺」的割裂
 const isReady = ref(false)
-const introTitle = ref<HTMLElement | null>(null)
-const introSubtitle = ref<HTMLElement | null>(null)
 let fallbackTimer: ReturnType<typeof setTimeout> | null = null
-let splitInstances: SplitText[] = []
-let introTimeline: ReturnType<typeof gsap.timeline> | null = null
+
+// 文案入场动效
+const titleRef = ref<HTMLElement | null>(null)
+const subtitleRef = ref<HTMLElement | null>(null)
+useIntroAnimation(isReady, titleRef, subtitleRef)
 
 function onBackgroundReady(): void {
   isReady.value = true
 }
 
-// 复刻 MotionKit Text Skew-In
-function playIntroAnimation(): void {
-  if (!introTitle.value || !introSubtitle.value) return
-  const titleSplit = new SplitText(introTitle.value, { type: 'chars' })
-  const subtitleSplit = new SplitText(introSubtitle.value, { type: 'chars' })
-  splitInstances = [titleSplit, subtitleSplit]
-
-  introTimeline = gsap.timeline()
-  introTimeline
-    .from(titleSplit.chars, {
-      x: -120,
-      skewX: 15,
-      opacity: 0,
-      duration: 0.8,
-      stagger: 0.04,
-      ease: 'power3.out',
-    })
-    .from(
-      subtitleSplit.chars,
-      {
-        x: -120,
-        skewX: 15,
-        opacity: 0,
-        duration: 1.5,
-        stagger: 0.04,
-        ease: 'power3.out',
-      },
-      '-=1.2', 
-    )
-}
-
-watch(isReady, (ready) => {
-  if (ready) nextTick(playIntroAnimation)
-})
-
 onMounted(() => {
+  //WebGL初始化异常或过慢时
   fallbackTimer = setTimeout(() => {
     isReady.value = true
   }, 3000)
@@ -64,9 +28,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (fallbackTimer) clearTimeout(fallbackTimer)
-  introTimeline?.kill()
-  // 还原被 SplitText 拆开的 DOM，避免离开页面后残留改动
-  splitInstances.forEach((split) => split.revert())
 })
 </script>
 
@@ -95,8 +56,8 @@ onBeforeUnmount(() => {
     </a>
 
     <div class="login-intro">
-      <h1 ref="introTitle" class="intro-title">Vue实践周项目管理系统</h1>
-      <p ref="introSubtitle" class="intro-subtitle">旨在快速，批量的展示和管理学生期末作业</p>
+      <h1 ref="titleRef" class="intro-title">Vue实践周项目管理系统</h1>
+      <p ref="subtitleRef" class="intro-subtitle">旨在快速，批量的展示和管理学生期末作业</p>
     </div>
 
     <LoginForm />
