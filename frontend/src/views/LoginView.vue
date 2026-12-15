@@ -3,27 +3,43 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
+import { login, type LoginParams } from '@/api/auth'
 
-const account = ref('')
+const form = ref<LoginParams>({ username: '', password: '' })
+const loading = ref(false)
 const user = useUserStore()
 const router = useRouter()
 
-// 占位流程：真实登录请调用 src/api/ 下按契约封装的登录接口
-function submit(): void {
-  if (!account.value.trim()) {
-    ElMessage.warning('请输入账号')
+async function submit(): Promise<void> {
+  if (!form.value.username.trim() || !form.value.password.trim()) {
+    ElMessage.warning('请输入账号和密码')
     return
   }
-  user.setSession({ token: 'dev-placeholder-token' })
-  router.push({ name: 'home' })
+  loading.value = true
+  try {
+    const info = await login(form.value)
+    user.setSession({
+      token: info.token ?? '',
+      userId: info.userId,
+      role: info.role,
+    })
+    router.push({ name: 'home' })
+  } catch {
+    // 拦截器已经弹过错误提示，这里不用重复弹
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
 <template>
   <section class="page">
-    <h1>登录占位</h1>
-    <input v-model="account" placeholder="账号" />
-    <button type="button" @click="submit">进入</button>
+    <h1>登录</h1>
+    <input v-model="form.username" placeholder="账号（学号/工号）" />
+    <input v-model="form.password" type="password" placeholder="密码" />
+    <button type="button" :disabled="loading" @click="submit">
+      {{ loading ? '登录中…' : '登录' }}
+    </button>
   </section>
 </template>
 
