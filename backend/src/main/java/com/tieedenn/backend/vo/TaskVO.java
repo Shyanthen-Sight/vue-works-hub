@@ -28,7 +28,7 @@ public class TaskVO {
     private String creatorName;
 
     /** 默认分类 */
-    private Integer categoryId;
+    private Long categoryId;
 
     /** open / closed */
     private String status;

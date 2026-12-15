@@ -19,8 +19,10 @@ public class PageBean<T> implements Serializable {
     private List<T> list;
 
     public static <T> PageBean<T> of(Long total, List<T> list) {
-        return new PageBean<>(total, list);
+        return new PageBean<>(total == null ? 0L : total,
+                list == null ? new ArrayList<>() : list);
     }
+
 
     public static <T> PageBean<T> empty() {
         return new PageBean<>(0L, new ArrayList<>());

@@ -21,5 +21,5 @@ public class FileUploadResultVO {
     private String type;
 
     /** 所属任务 */
-    private Integer taskId;
+    private Long taskId;
 }

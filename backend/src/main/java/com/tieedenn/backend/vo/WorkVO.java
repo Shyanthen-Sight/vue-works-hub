@@ -15,7 +15,7 @@ public class WorkVO {
     private Long id;
 
     /** 所属任务 */
-    private Integer taskId;
+    private Long taskId;
 
     /** 任务标题冗余字段 */
     private String taskTitle;
@@ -42,7 +42,7 @@ public class WorkVO {
     private String studentName;
 
     /** 分类 ID */
-    private Integer categoryId;
+    private Long categoryId;
 
     /** 标签列表 */
     private List<TagVO> tags;
