@@ -23,7 +23,7 @@ export function setupMock() {
   // 3.1.1 POST /api/login —— 返回含 token 的用户
   Mock.mock('/api/login', 'post', (options) => {
     const { username, password } = JSON.parse(options.body)
-    if (username === '20230001' && password === '300001') {
+    if (username === '20230001' && password === '20230001') {
       return mockResult({ ...mockUser, username })
     }
     return { code: 0, msg: '账号或密码错误', data: null }
