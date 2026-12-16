@@ -204,14 +204,6 @@ function showForgotTip(): void {
   background: var(--vwh-primary);
 }
 
-/* 底部提示（预留） */
-.hint {
-  margin: 20px 0 0;
-  text-align: center;
-  font-size: 12px;
-  color: var(--vwh-text-placeholder);
-}
-
 /* 卡片自身的小屏适配 */
 @media (max-width: 900px) {
   .login-card {

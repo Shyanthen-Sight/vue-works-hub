@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Present } from '@element-plus/icons-vue'
+import { Present, Service } from '@element-plus/icons-vue'
 import { getCurrentUser } from '@/api/auth'
 import type { LoginUser } from '@/types'
 import AppDialog from '@/components/common/AppDialog.vue'
 
 const currentUser = ref<LoginUser | null>(null)
 const dialogVisible = ref(false)
+const contactVisible = ref(false)
 
 onMounted(async () => {
   try {
@@ -23,25 +24,39 @@ onMounted(async () => {
       {{ currentUser?.role === 'admin' ? '老师' : '学生' }}
     </el-tag>
     <div class="header-right">
-      <el-icon
-        class="present-entry"
-        title="关于项目"
-        role="button"
-        tabindex="0"
-        @click="dialogVisible = true"
-        @keyup.enter="dialogVisible = true"
-      >
-        <Present />
-      </el-icon>
-      <a
-        class="github-link"
-        href="https://github.com/Shyanthen-Sight/vue-works-hub"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="View project on GitHub"
-      >
-        <img src="/github.svg" alt="GitHub" />
-      </a>
+      <!-- 图标操作组-->
+      <div class="header-actions">
+        <el-icon
+          class="service-entry"
+          title="联系方式"
+          role="button"
+          tabindex="0"
+          @click="contactVisible = true"
+          @keyup.enter="contactVisible = true"
+        >
+          <Service />
+        </el-icon>
+        <el-icon
+          class="present-entry"
+          title="关于项目"
+          role="button"
+          tabindex="0"
+          @click="dialogVisible = true"
+          @keyup.enter="dialogVisible = true"
+        >
+          <Present />
+        </el-icon>
+        <a
+          class="github-link"
+          href="https://github.com/Shyanthen-Sight/vue-works-hub"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View project on GitHub"
+        >
+          <img src="/github.svg" alt="GitHub" />
+        </a>
+      </div>
+      <!-- 用户信息组-->
       <div class="header-user">
         <el-avatar :size="30" class="user-avatar">
           {{ currentUser?.realName?.slice(0, 1) ?? '?' }}
@@ -73,12 +88,27 @@ onMounted(async () => {
         </ul>
       </div>
     </AppDialog>
+
+    <!-- 联系方式弹窗 -->
+    <AppDialog v-model="contactVisible" title="联系方式" width="480px">
+      <div class="contact-dialog">
+        <div class="contact-head">
+          <h3 class="contact-name">联系我们</h3>
+          <p class="contact-desc">有任何问题或建议，欢迎通过以下方式联系</p>
+        </div>
+        <ul class="contact-list">
+          <li class="contact-item">
+            <span class="contact-role">邮箱</span>
+            <a class="contact-value" href="mailto:3062906998@qq.com">3062906998@qq.com</a>
+          </li>
+        </ul>
+      </div>
+    </AppDialog>
   </el-header>
 </template>
 
 <style scoped>
 .home-header {
-  /* 与侧栏顶部 .aside-brand 高度保持一致（66px），两块顶部齐平 */
   height: 66px;
   display: flex;
   align-items: center;
@@ -89,19 +119,25 @@ onMounted(async () => {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 0;
 }
-/* Present 入口图标：与 GitHub 图标等大，点击打开弹窗 */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-right: 32px;
+}
+.service-entry,
 .present-entry {
   font-size: 22px;
   color: var(--vwh-text-secondary);
   cursor: pointer;
   transition: color 0.2s;
 }
+.service-entry:hover,
 .present-entry:hover {
   color: var(--vwh-primary);
 }
-/* 关于项目弹窗（el-dialog 会 teleport 到 body，样式不带祖先选择器） */
 .about-dialog {
   padding: 0 4px;
 }
@@ -145,6 +181,55 @@ onMounted(async () => {
   font-size: 15px;
   font-weight: 600;
   color: var(--vwh-text);
+}
+.contact-dialog {
+  padding: 0 4px;
+}
+.contact-head {
+  padding-bottom: 16px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--vwh-border);
+}
+.contact-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--vwh-text);
+}
+.contact-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--vwh-text-secondary);
+}
+.contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.contact-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--vwh-border);
+}
+.contact-item:last-child {
+  border-bottom: none;
+}
+.contact-role {
+  font-size: 14px;
+  color: var(--vwh-text-secondary);
+}
+.contact-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vwh-text);
+  text-decoration: underline solid 0.8px var(--vwh-text-placeholder);
+  transition: color 0.2s;
+}
+.contact-value:hover {
+  color: var(--vwh-primary);
 }
 .github-link {
   display: flex;

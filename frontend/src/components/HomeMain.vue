@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { Files, Clock, CircleCheck, Star } from '@element-plus/icons-vue'
+
 /* 以下是布局占位用的静态数据，仅用于展示结构，后续再接真实接口 */
 const stats = [
-  { title: '作品总数', value: 128 },
-  { title: '待审核', value: 12 },
-  { title: '已通过', value: 96 },
-  { title: '优秀作品', value: 20 },
+  { title: '作品总数', value: 128, icon: Files },
+  { title: '待审核', value: 12, icon: Clock },
+  { title: '已通过', value: 96, icon: CircleCheck },
+  { title: '优秀作品', value: 20, icon: Star },
 ]
 
 const hotRanking = [
@@ -14,96 +16,192 @@ const hotRanking = [
 ]
 
 const hotTags = ['Web', 'Vue', '小程序', '数据可视化', 'AI']
+
+/* 最近动态占位数据，接真实接口前仅用于展示时间线结构 */
+const recentActivities = [
+  { time: '10:24', content: '张三 提交了作品「智能校园助手」' },
+  { time: '09:18', content: '作品「可视化数据看板」已通过审核' },
+  { time: '昨天 16:40', content: '李四 更新了作品「诗词小程序」' },
+  { time: '昨天 14:05', content: '新增标签「AI」' },
+]
 </script>
 
 <template>
+  <!-- 整体左右两栏：左 15/24 放看板主体，右 9/24 放动态与排行 -->
   <el-main class="home-main">
-    <!-- 统计卡片 -->
-    <el-row :gutter="16" class="section-row">
-      <el-col
-        v-for="s in stats"
-        :key="s.title"
-        :xs="24"
-        :sm="12"
-        :md="6"
-      >
-        <el-card class="stat-card" shadow="never">
-          <el-statistic :title="s.title" :value="s.value" />
-        </el-card>
-      </el-col>
-    </el-row>
+    <el-row :gutter="16" class="home-columns">
+      <!-- 左列 -->
+      <el-col :xs="24" :md="17">
+        <div class="left-column">
+          <!-- 上：统计卡，四张独立卡片，左列全宽 -->
+          <el-row :gutter="16" class="stat-row">
+            <el-col v-for="s in stats" :key="s.title" :xs="12" :sm="12" :md="6">
+              <el-card class="stat-card" shadow="never">
+                <el-icon class="stat-icon"><component :is="s.icon" /></el-icon>
+                <div class="stat-value">{{ s.value }}</div>
+                <div class="stat-title">{{ s.title }}</div>
+              </el-card>
+            </el-col>
+          </el-row>
 
-    <!-- 图表区（占位，后续接 ECharts） -->
-    <el-row :gutter="16" class="section-row">
-      <el-col :xs="24" :md="16">
-        <el-card class="panel-card" shadow="never">
-          <template #header>月度提交趋势</template>
-          <div class="chart-placeholder">图表区域 · 后续接入 ECharts</div>
-        </el-card>
+          <!-- 下：左侧窄列（趋势 + 标签云上下堆叠）9 / 右侧宽块（分类分布）15 -->
+          <el-row :gutter="16" class="lower-row">
+            <el-col :xs="24" :md="9">
+              <div class="stack-column">
+                <el-card class="panel-card chart-card" shadow="never">
+                  <template #header>月度提交趋势</template>
+                  <div class="chart-placeholder chart-featured">图表区域 · 后续接入 ECharts</div>
+                </el-card>
+                <el-card class="panel-card" shadow="never">
+                  <template #header>标签云</template>
+                  <div class="tag-cloud">
+                    <el-tag v-for="tag in hotTags" :key="tag" effect="plain">
+                      {{ tag }}
+                    </el-tag>
+                  </div>
+                </el-card>
+              </div>
+            </el-col>
+            <el-col :xs="24" :md="15">
+              <el-card class="panel-card chart-card" shadow="never">
+                <template #header>分类分布</template>
+                <div class="chart-placeholder chart-minor">图表区域 · 后续接入 ECharts</div>
+              </el-card>
+            </el-col>
+          </el-row>
+        </div>
       </el-col>
-      <el-col :xs="24" :md="8">
-        <el-card class="panel-card" shadow="never">
-          <template #header>分类分布</template>
-          <div class="chart-placeholder">图表区域 · 后续接入 ECharts</div>
-        </el-card>
-      </el-col>
-    </el-row>
 
-    <!-- 列表区 -->
-    <el-row :gutter="16" class="section-row">
-      <el-col :xs="24" :md="12">
-        <el-card class="panel-card" shadow="never">
-          <template #header>热门作品排行</template>
-          <el-table :data="hotRanking" size="small">
-            <el-table-column prop="title" label="作品" />
-            <el-table-column prop="views" label="浏览量" width="100" />
-          </el-table>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :md="12">
-        <el-card class="panel-card" shadow="never">
-          <template #header>标签云</template>
-          <div class="tag-cloud">
-            <el-tag v-for="tag in hotTags" :key="tag" effect="plain">
-              {{ tag }}
-            </el-tag>
-          </div>
-        </el-card>
+      <!-- 右列：上 6 最近动态 / 下 4 热门排行 -->
+      <el-col :xs="24" :md="7">
+        <div class="right-column">
+          <el-card class="panel-card activity-panel" shadow="never">
+            <template #header>最近动态</template>
+            <el-timeline>
+              <el-timeline-item
+                v-for="a in recentActivities"
+                :key="a.time + a.content"
+                :timestamp="a.time"
+                placement="top"
+              >
+                {{ a.content }}
+              </el-timeline-item>
+            </el-timeline>
+          </el-card>
+          <el-card class="panel-card ranking-panel" shadow="never">
+            <template #header>热门作品排行</template>
+            <el-table :data="hotRanking" size="small">
+              <el-table-column prop="title" label="作品" />
+              <el-table-column prop="views" label="浏览量" width="80" />
+            </el-table>
+          </el-card>
+        </div>
       </el-col>
     </el-row>
   </el-main>
 </template>
 
 <style scoped>
-/* 主内容区 */
+/* 主内容区：改为纵向 flex，让内容行吃掉 header 以下的剩余高度 */
 .home-main {
   padding: 24px;
+  display: flex;
+  flex-direction: column;
 }
-.section-row {
-  margin-bottom: 16px;
+.home-columns {
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
 }
-.stat-card {
-  border-left: 3px solid var(--vwh-primary);
-}
-.panel-card {
+/* 两列都为 flex 列，撑满同高 */
+.left-column,
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   height: 100%;
 }
+/* 统计卡：四张独立卡片，图标 + 数值 + 标签三段式 */
+.stat-card {
+  height: 100%;
+}
+.stat-card :deep(.el-card__body) {
+  padding: 18px 20px;
+}
+.stat-icon {
+  font-size: 26px;
+  color: var(--vwh-primary);
+  display: block;
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--vwh-text);
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.stat-title {
+  font-size: 13px;
+  color: var(--vwh-text-secondary);
+}
+/* 左列下部：弹性填充剩余高度（不再写死 400px），左侧两卡堆叠、右侧大块跨两行 */
+.lower-row {
+  flex: 1;
+  min-height: 0;
+}
+.stack-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+.stack-column > .el-card {
+  flex: 1;
+  min-height: 0;
+}
+/* 卡片撑满 + body 吃掉剩余高度（供图表占位 100% 撑满） */
+.panel-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.panel-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+}
+/* 图表占位框 */
 .chart-placeholder {
-  height: 180px;
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 100%;
   color: var(--vwh-text-placeholder);
   font-size: 13px;
   background: var(--vwh-bg);
   border: 1px dashed var(--vwh-border);
   box-sizing: border-box;
 }
+.chart-featured {
+  background: var(--vwh-primary-lightest);
+}
+/* 标签云 */
 .tag-cloud {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  min-height: 180px;
   align-content: flex-start;
+}
+/* 右列上下 6:4 */
+.right-column > .activity-panel {
+  flex: 6 1 0;
+  min-height: 0;
+}
+.right-column > .ranking-panel {
+  flex: 4 1 0;
+  min-height: 0;
+}
+.activity-panel :deep(.el-card__body) {
+  padding: 20px 20px 8px;
 }
 </style>

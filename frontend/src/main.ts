@@ -14,8 +14,17 @@ app.use(router)
 app.use(ElementPlus)
 
 // 后端未启动时可临时开启，正式联调务必关闭；动态加载避免 mockjs 进入生产包
-if (import.meta.env.VITE_USE_MOCK === 'true') {
-  import('./mock').then(({ setupMock }) => setupMock())
+// 必须先注册 mock 再挂载应用，否则首屏请求可能早于 mock 注册完成而失败
+async function bootstrap() {
+  if (import.meta.env.VITE_USE_MOCK === 'true') {
+    try {
+      const { setupMock } = await import('./mock')
+      setupMock()
+    } catch (error) {
+      console.error('[mock] 初始化失败', error)
+    }
+  }
+  app.mount('#app')
 }
 
-app.mount('#app')
+bootstrap()
