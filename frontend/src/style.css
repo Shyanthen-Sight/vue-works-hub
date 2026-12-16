@@ -36,6 +36,18 @@
   /* 字体 */
   --vwh-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Microsoft YaHei', sans-serif;
+
+  /* ---------- Element Plus 主题桥接（全局，含 teleport 到 body 的弹窗/消息框） ---------- */
+  --el-color-primary: var(--vwh-primary);
+  --el-color-primary-dark-2: var(--vwh-primary-dark);
+  --el-color-primary-light-3: var(--vwh-primary-light);
+  --el-color-primary-light-5: var(--vwh-primary-lighter);
+  --el-color-primary-light-7: var(--vwh-primary-light);
+  --el-color-primary-light-8: var(--vwh-primary-lighter);
+  --el-color-primary-light-9: var(--vwh-primary-lightest);
+  --el-border-radius-base: 0;
+  --el-border-radius-small: 0;
+  --el-card-border-radius: 0;
 }
 
 /* ---------- 2. 盒模型重置 ---------- */

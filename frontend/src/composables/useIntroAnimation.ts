@@ -27,7 +27,7 @@ export function useIntroAnimation(
     timeline
       .from(titleSplit.chars, {
         x: -120,
-        skewX: 15,
+        skewX: 0,
         opacity: 0,
         duration: 0.8,
         stagger: 0.04,
@@ -37,7 +37,7 @@ export function useIntroAnimation(
         subtitleSplit.chars,
         {
           x: -120,
-          skewX: 15,
+          skewX: 0,
           opacity: 0,
           duration: 1.5,
           stagger: 0.04,

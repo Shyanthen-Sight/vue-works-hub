@@ -2,11 +2,10 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import '@fontsource/noto-sans-sc/400.css'
 import '@fontsource/noto-sans-sc/700.css'
-import WavesBackground from '@/components/WavesBackground.vue'
-import LoginForm from '@/components/LoginForm.vue'
+import WavesBackground from '@/components/login/WavesBackground.vue'
+import LoginForm from '@/components/login/LoginForm.vue'
 import { useIntroAnimation } from '@/composables/useIntroAnimation'
 
-// 背景就绪前整页透明，收到背景 ready 后一次性淡入，避免「内容先出、背景后铺」的割裂
 const isReady = ref(false)
 let fallbackTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -45,15 +44,21 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <a
-      class="github-link"
-      href="https://github.com/Shyanthen-Sight/vue-works-hub"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="View project on GitHub"
-    >
-      <img src="/github.svg" alt="GitHub" />
-    </a>
+    <div class="site-social">
+      <div class="brand-copy">
+        <h1 class="brand-title">Vue-Works-Hub</h1>
+        <p class="brand-subtitle">Find Our Project on Github</p>
+      </div>
+      <a
+        class="github-link"
+        href="https://github.com/Shyanthen-Sight/vue-works-hub"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="View project on GitHub"
+      >
+        <img src="/github.svg" alt="GitHub" />
+      </a>
+    </div>
 
     <div class="login-intro">
       <h1 ref="titleRef" class="intro-title">Vue实践周项目管理系统</h1>
@@ -109,12 +114,17 @@ onBeforeUnmount(() => {
   object-fit: contain;
   filter: brightness(0) invert(1);
 }
-/* GitHub 图标：右上角，与品牌区齐平 */
-.github-link {
+/* 右上角社交区：图标 + 文字（复用品牌区样式），GitHub 链接在最右 */
+.site-social {
   position: absolute;
   top: 24px;
   right: 2vw;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.github-link {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,6 +152,10 @@ onBeforeUnmount(() => {
   font-size: 12px;
   color: var(--vwh-surface);
   opacity: 0.82;
+}
+/* 右上角社交区文字向右顶格（只作用于此处，不影响左上角品牌区） */
+.site-social .brand-copy {
+  text-align: right;
 }
 
 /* 左侧文案区：吃掉剩余宽度，内容水平垂直居中，叠在波浪背景上 */
@@ -186,7 +200,7 @@ onBeforeUnmount(() => {
     left: 24px;
     top: 20px;
   }
-  .github-link {
+  .site-social {
     top: 20px;
     right: 24px;
   }

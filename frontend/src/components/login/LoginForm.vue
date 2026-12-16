@@ -197,7 +197,7 @@ function showForgotTip(): void {
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 4px;
-  background: var(--vwh-primary-light);
+  background: var(--vwh-primary);
   border: none;
 }
 .submit-btn:hover {
