@@ -22,8 +22,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'task',
         name: 'task',
-        component: () => import('@/views/ModulePlaceholder.vue'),
-        props: { title: '任务管理' },
+        component: () => import('@/views/TaskView.vue'),
         meta: { title: '任务管理' },
       },
       {
