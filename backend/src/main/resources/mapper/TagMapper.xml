@@ -2,6 +2,62 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.TagMapper">
 
-    <!-- TODO 按 TagMapper.java 的方法签名补全 SQL -->
+    <sql id="Base_Column_List">
+        id, name
+    </sql>
+
+    <select id="selectAll" resultType="com.tieedenn.backend.entity.Tag">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM tag
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectById" resultType="com.tieedenn.backend.entity.Tag">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM tag
+        WHERE id = #{id}
+    </select>
+
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*)
+        FROM tag
+        WHERE LOWER(name) = LOWER(#{name})
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="countWorkRef" resultType="int">
+        SELECT COUNT(*)
+        FROM work_tag
+        WHERE tag_id = #{tagId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tag (name)
+        VALUES (#{name})
+    </insert>
+
+    <update id="update">
+        UPDATE tag
+        SET name = #{name}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tag
+        WHERE id = #{id}
+    </delete>
+
+    <select id="selectTagCloud" resultType="java.util.HashMap">
+        SELECT t.name AS name, COUNT(wt.id) AS `value`
+        FROM tag t
+        JOIN work_tag wt ON wt.tag_id = t.id
+        GROUP BY t.id, t.name
+        ORDER BY `value` DESC
+        LIMIT 50
+    </select>
 
 </mapper>

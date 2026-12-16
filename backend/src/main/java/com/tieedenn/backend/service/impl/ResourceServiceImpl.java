@@ -1,4 +1,8 @@
 package com.tieedenn.backend.service.impl;
 
-public class ResourceServiceImpl {
+import com.tieedenn.backend.service.ResourceService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ResourceServiceImpl implements ResourceService {
 }

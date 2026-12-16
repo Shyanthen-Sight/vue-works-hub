@@ -1,4 +1,8 @@
 package com.tieedenn.backend.service.impl;
 
-public class WorkServiceImpl {
+import com.tieedenn.backend.service.WorkService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class WorkServiceImpl implements WorkService {
 }

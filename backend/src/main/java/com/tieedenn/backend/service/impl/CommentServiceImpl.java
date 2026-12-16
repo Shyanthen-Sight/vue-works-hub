@@ -1,4 +1,9 @@
 package com.tieedenn.backend.service.impl;
 
-public class CommentServiceImpl {
+import com.tieedenn.backend.service.CommentService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CommentServiceImpl implements CommentService {
+
 }

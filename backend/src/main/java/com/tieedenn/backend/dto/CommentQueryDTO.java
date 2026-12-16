@@ -1,4 +1,9 @@
 package com.tieedenn.backend.dto;
 
-public class CommentQueryDTO {
+import com.tieedenn.backend.common.PageQuery;
+import lombok.Data;
+
+@Data
+public class CommentQueryDTO extends PageQuery {
+    private Long workId;
 }

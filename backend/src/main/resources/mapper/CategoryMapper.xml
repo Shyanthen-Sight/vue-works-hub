@@ -1,7 +1,58 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.CategoryMapper">
+    <sql id="Base_Column_List">
+        id,name,parent_id,sort
+    </sql>
+    <update id="update">
+        UPDATE category
+        SET name = #{name},
+        parent_id = #{parentId},
+        sort = #{sort}
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteById">
+        delete
+        from category
+        where id=#{id}
+    </delete>
 
-    <!-- TODO 按 CategoryMapper.java 的方法签名补全 SQL -->
+    <select id="selectAll" resultType="com.tieedenn.backend.entity.Category">
+        select
+        <include refid="Base_Column_List"></include>
+        from category
+        order by sort asc,id asc
+    </select>
+    <select id="selectById" resultType="com.tieedenn.backend.entity.Category">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM category
+        WHERE id = #{id}
+    </select>
+
+    <select id="countSibling" resultType="int">
+        SELECT COUNT(*)
+        FROM category
+        WHERE parent_id = #{parentId}
+        AND name = #{name}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+    <select id="countChildren" resultType="int">
+        SELECT COUNT(*)
+        FROM category
+        WHERE parent_id = #{id}
+    </select>
+    <select id="countWorks" resultType="int">
+        SELECT COUNT(*)
+        FROM work
+        WHERE category_id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO category (name, parent_id, sort)
+        VALUES (#{name}, #{parentId}, #{sort})
+    </insert>
 
 </mapper>

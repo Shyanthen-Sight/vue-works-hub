@@ -1,4 +1,9 @@
 package com.tieedenn.backend.service.impl;
 
-public class DashboardServiceImpl {
+import com.tieedenn.backend.service.DashboardService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class DashboardServiceImpl implements DashboardService {
+
 }
