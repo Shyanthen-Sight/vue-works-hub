@@ -28,9 +28,15 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'work',
         name: 'work',
-        component: () => import('@/views/ModulePlaceholder.vue'),
-        props: { title: '作品管理' },
+        component: () => import('@/views/WorkView.vue'),
         meta: { title: '作品管理' },
+      },
+      {
+        path: 'work/:id',
+        name: 'work-detail',
+        component: () => import('@/views/ModulePlaceholder.vue'),
+        props: { title: '作品详情' },
+        meta: { title: '作品详情' },
       },
       {
         path: 'category',
