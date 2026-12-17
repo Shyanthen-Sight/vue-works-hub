@@ -2,6 +2,32 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.WorkLikeMapper">
 
-    <!-- TODO 按 WorkLikeMapper.java 的方法签名补全 SQL -->
+    <!-- 查某用户对某作品的点赞记录，没有返回 null -->
+    <select id="selectByWorkAndUser" resultType="com.tieedenn.backend.entity.WorkLike">
+        SELECT id, work_id, user_id, create_time
+        FROM work_like
+        WHERE work_id = #{workId}
+        AND user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <!-- 新增点赞记录：create_time 用数据库默认值，自增 id 回填 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO work_like (work_id, user_id)
+        VALUES (#{workId}, #{userId})
+    </insert>
+
+    <!-- 取消点赞：按作品 + 用户精确删除 -->
+    <delete id="deleteByWorkAndUser">
+        DELETE FROM work_like
+        WHERE work_id = #{workId}
+        AND user_id = #{userId}
+    </delete>
+
+    <!-- 删除该作品下的全部点赞记录（删除作品级联用） -->
+    <delete id="deleteByWorkId">
+        DELETE FROM work_like
+        WHERE work_id = #{workId}
+    </delete>
 
 </mapper>

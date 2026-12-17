@@ -2,6 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.ScoreRecordMapper">
 
-    <!-- TODO 按 ScoreRecordMapper.java 的方法签名补全 SQL -->
+    <!-- 删除某作品的全部评分记录（删除作品级联用；评分模块其余 SQL 后续补） -->
+    <delete id="deleteByWorkId">
+        DELETE FROM score_record
+        WHERE work_id = #{workId}
+    </delete>
 
 </mapper>

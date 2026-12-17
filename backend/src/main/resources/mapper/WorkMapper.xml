@@ -1,4 +1,172 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.WorkMapper">
+
+    <!-- 作品表全部列（selectById / selectByStudentAndTask 复用） -->
+    <sql id="Base_Column_List">
+        id, task_id, title, description, cover_file_id, file_id, status,
+        student_id, category_id, avg_score, view_count, like_count, create_time
+    </sql>
+
+    <!-- 列表：动态多条件 + 标签全包含 + liked 计算 + 白名单排序 -->
+    <select id="selectPage" resultType="com.tieedenn.backend.vo.WorkVO">
+        SELECT w.id, w.task_id, t.title AS taskTitle, w.title, w.description,
+               w.cover_file_id, w.file_id, w.status, w.student_id,
+               u.real_name AS studentName, w.category_id, w.avg_score,
+               w.view_count, w.like_count, w.create_time,
+               CASE WHEN EXISTS (SELECT 1 FROM work_like wl
+                                 WHERE wl.work_id = w.id AND wl.user_id = #{currentUserId})
+                    THEN 1 ELSE 0 END AS liked
+        FROM work w
+        LEFT JOIN task t ON w.task_id = t.id
+        LEFT JOIN sys_user u ON w.student_id = u.id
+        <where>
+            <if test="q.taskId != null">
+                AND w.task_id = #{q.taskId}
+            </if>
+            <!-- 选父分类时，子分类的作品也要一起查出来 -->
+            <if test="q.categoryId != null">
+                AND (w.category_id = #{q.categoryId}
+                     OR w.category_id IN (SELECT id FROM category WHERE parent_id = #{q.categoryId}))
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (w.title LIKE CONCAT('%', #{q.keyword}, '%')
+                     OR w.description LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.minScore != null">
+                AND w.avg_score &gt;= #{q.minScore}
+            </if>
+            <if test="q.maxScore != null">
+                AND w.avg_score &lt;= #{q.maxScore}
+            </if>
+            <if test="statusList != null and statusList.size() > 0">
+                AND w.status IN
+                <foreach collection="statusList" item="s" open="(" separator="," close=")">#{s}</foreach>
+            </if>
+            <!-- 标签全包含：该作品命中的去重标签数必须等于要筛的标签个数 -->
+            <if test="tagIdList != null and tagIdList.size() > 0">
+                AND (SELECT COUNT(DISTINCT wt.tag_id) FROM work_tag wt
+                     WHERE wt.work_id = w.id AND wt.tag_id IN
+                     <foreach collection="tagIdList" item="tid" open="(" separator="," close=")">#{tid}</foreach>
+                    ) = #{tagCount}
+            </if>
+        </where>
+        ORDER BY ${sortColumn} ${sortOrder}
+    </select>
+
+    <!-- 详情：字段与 liked 的算法和列表完全一致，只是固定按 id 查 -->
+    <select id="selectVOById" resultType="com.tieedenn.backend.vo.WorkVO">
+        SELECT w.id, w.task_id, t.title AS taskTitle, w.title, w.description,
+               w.cover_file_id, w.file_id, w.status, w.student_id,
+               u.real_name AS studentName, w.category_id, w.avg_score,
+               w.view_count, w.like_count, w.create_time,
+               CASE WHEN EXISTS (SELECT 1 FROM work_like wl
+                                 WHERE wl.work_id = w.id AND wl.user_id = #{currentUserId})
+                    THEN 1 ELSE 0 END AS liked
+        FROM work w
+        LEFT JOIN task t ON w.task_id = t.id
+        LEFT JOIN sys_user u ON w.student_id = u.id
+        WHERE w.id = #{id}
+    </select>
+
+    <!-- 查某作品的全部标签，按标签 id 排序 -->
+    <select id="selectTagsByWorkId" resultType="com.tieedenn.backend.vo.TagVO">
+        SELECT t.id, t.name
+        FROM tag t
+        JOIN work_tag wt ON t.id = wt.tag_id
+        WHERE wt.work_id = #{workId}
+        ORDER BY t.id
+    </select>
+
+    <select id="selectById" resultType="com.tieedenn.backend.entity.Work">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM work
+        WHERE id = #{id}
+    </select>
+
+    <!-- 同一学生同一任务是否已有作品：取最新一条即可 -->
+    <select id="selectByStudentAndTask" resultType="com.tieedenn.backend.entity.Work">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM work
+        WHERE student_id = #{studentId}
+        AND task_id = #{taskId}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 新增作品：create_time 交给数据库默认值，自增 id 回填 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO work (task_id, title, description, cover_file_id, file_id, status,
+                          student_id, category_id, avg_score, view_count, like_count)
+        VALUES (#{taskId}, #{title}, #{description}, #{coverFileId}, #{fileId}, #{status},
+                #{studentId}, #{categoryId}, #{avgScore}, #{viewCount}, #{likeCount})
+    </insert>
+
+    <!-- 全字段更新：Service 已做 load-merge，这里直接覆盖所有列 -->
+    <update id="update">
+        UPDATE work
+        SET task_id = #{taskId},
+            title = #{title},
+            description = #{description},
+            cover_file_id = #{coverFileId},
+            file_id = #{fileId},
+            status = #{status},
+            student_id = #{studentId},
+            category_id = #{categoryId},
+            avg_score = #{avgScore},
+            view_count = #{viewCount},
+            like_count = #{likeCount}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE work
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateAvgScore">
+        UPDATE work
+        SET avg_score = #{avgScore}
+        WHERE id = #{id}
+    </update>
+
+    <update id="increaseViewCount">
+        UPDATE work
+        SET view_count = view_count + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="increaseLikeCount">
+        UPDATE work
+        SET like_count = like_count + 1
+        WHERE id = #{id}
+    </update>
+
+    <!-- GREATEST 兜底，禁止点赞数被减成负数 -->
+    <update id="decreaseLikeCount">
+        UPDATE work
+        SET like_count = GREATEST(like_count - 1, 0)
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectViewCount" resultType="java.lang.Integer">
+        SELECT view_count
+        FROM work
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectLikeCount" resultType="java.lang.Integer">
+        SELECT like_count
+        FROM work
+        WHERE id = #{id}
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM work
+        WHERE id = #{id}
+    </delete>
+
 </mapper>

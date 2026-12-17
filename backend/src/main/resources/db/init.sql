@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS work (
     KEY idx_task (task_id),
     KEY idx_student (student_id),
     KEY idx_status (status),
-    KEY idx_category (category_id)
+    KEY idx_category (category_id),
+    UNIQUE KEY uk_student_task (student_id, task_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '作品表';
 
 -- 4. 作品-标签关联表
