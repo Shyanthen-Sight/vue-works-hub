@@ -1,4 +1,72 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.TaskMapper">
+
+    <sql id="StatusExpr">
+        CASE WHEN t.status = 'open' AND t.deadline IS NOT NULL AND t.deadline &lt; NOW()
+        THEN 'closed' ELSE t.status END
+    </sql>
+
+    <select id="selectPage" resultType="com.tieedenn.backend.vo.TaskVO">
+        SELECT t.id, t.title, t.description, t.deadline, t.creator_id,
+        u.real_name AS creatorName, t.category_id,
+        <include refid="StatusExpr"/> AS status,
+        (SELECT COUNT(*) FROM work w WHERE w.task_id = t.id) AS workCount,
+        t.create_time
+        FROM task t
+        LEFT JOIN sys_user u ON t.creator_id = u.id
+        <where>
+            <if test="status != null and status != ''">
+                AND <include refid="StatusExpr"/> = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND t.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY t.create_time ${sortOrder}
+    </select>
+
+    <select id="selectVOById" resultType="com.tieedenn.backend.vo.TaskVO">
+        SELECT t.id, t.title, t.description, t.deadline, t.creator_id,
+        u.real_name AS creatorName, t.category_id,
+        <include refid="StatusExpr"/> AS status,
+        (SELECT COUNT(*) FROM work w WHERE w.task_id = t.id) AS workCount,
+        t.create_time
+        FROM task t
+        LEFT JOIN sys_user u ON t.creator_id = u.id
+        WHERE t.id = #{id}
+    </select>
+
+    <select id="selectById" resultType="com.tieedenn.backend.entity.Task">
+        SELECT id, title, description, deadline, creator_id, category_id, status, create_time
+        FROM task
+        WHERE id = #{id}
+    </select>
+
+    <select id="countWorks" resultType="int">
+        SELECT COUNT(*)
+        FROM work
+        WHERE task_id = #{taskId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO task (title, description, deadline, creator_id, category_id, status)
+        VALUES (#{title}, #{description}, #{deadline}, #{creatorId}, #{categoryId}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE task
+        SET title = #{title},
+        description = #{description},
+        deadline = #{deadline},
+        category_id = #{categoryId},
+        status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM task
+        WHERE id = #{id}
+    </delete>
+
 </mapper>
