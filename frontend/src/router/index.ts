@@ -35,8 +35,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'category',
         name: 'category',
-        component: () => import('@/views/ModulePlaceholder.vue'),
-        props: { title: '分类 / 标签' },
+        component: () => import('@/views/CategoryView.vue'),
         meta: { title: '分类 / 标签' },
       },
       {
