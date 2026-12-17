@@ -7,6 +7,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.nio.file.Paths;
+
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
@@ -26,9 +28,17 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .excludePathPatterns("/error");
     }
 
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String base = Paths.get(uploadPath).toAbsolutePath().normalize().toUri().toString();
+        if (!base.endsWith("/")) {
+            base = base + "/";
+        }
+        registry.addResourceHandler("/preview/**")
+                .addResourceLocations(base + "preview/");
         registry.addResourceHandler("/upload/**")
-                .addResourceLocations("file:" + uploadPath);
+                .addResourceLocations(base);
     }
+
 }

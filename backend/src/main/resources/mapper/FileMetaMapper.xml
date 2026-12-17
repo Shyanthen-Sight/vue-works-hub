@@ -2,6 +2,49 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.FileMetaMapper">
 
-    <!-- TODO 按 FileMetaMapper.java 的方法签名补全 SQL -->
+    <!-- 公共列：`size`、`type` 是 MySQL 保留字，列名必须包反引号 -->
+    <sql id="Base_Column_List">
+        file_id, file_name, file_path, `size`, `type`, task_id, uploader_id, create_time
+    </sql>
+
+    <!-- 按主键查元数据：下载 / 预览 / 删除时校验文件是否存在 -->
+    <select id="selectById" resultType="com.tieedenn.backend.entity.FileMeta">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM file_meta
+        WHERE file_id = #{fileId}
+    </select>
+
+    <!-- 查某学生某任务某类型最近上传的一条：同组合只保留一份，上传时用它找旧文件 -->
+    <select id="selectLatest" resultType="com.tieedenn.backend.entity.FileMeta">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM file_meta
+        WHERE task_id = #{taskId}
+        AND uploader_id = #{uploaderId}
+        AND `type` = #{type}
+        ORDER BY create_time DESC, file_id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 统计引用该文件的作品数：作品压缩包字段或封面图字段指向它都算引用 -->
+    <select id="countWorkRef" resultType="int">
+        SELECT COUNT(*)
+        FROM work
+        WHERE file_id = #{fileId}
+        OR cover_file_id = #{fileId}
+    </select>
+
+    <!-- 新增元数据：file_id 是字符串主键，由 Service 生成，不能用 useGeneratedKeys 回填 -->
+    <insert id="insert">
+        INSERT INTO file_meta (file_id, file_name, file_path, `size`, `type`, task_id, uploader_id)
+        VALUES (#{fileId}, #{fileName}, #{filePath}, #{size}, #{type}, #{taskId}, #{uploaderId})
+    </insert>
+
+    <!-- 按 fileId 删除元数据（调用前 Service 已确认没有作品引用） -->
+    <delete id="deleteById">
+        DELETE FROM file_meta
+        WHERE file_id = #{fileId}
+    </delete>
 
 </mapper>
