@@ -72,6 +72,11 @@ public class FileServiceImpl implements FileService {
         if (file == null || file.isEmpty()) {
             throw new BusinessException("文件不能为空");
         }
+        // 2.5 原始文件名长度校验：file_name 是 VARCHAR(255)，在落盘前拦下，避免写完磁盘才抛数据库异常
+        String originalName = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().trim();
+        if (originalName.length() > 255) {
+            throw new BusinessException("文件名不能超过 255 个字符");
+        }
         // 3. 任务必须存在且未截止（已 closed 或超过 deadline 都算截止）
         requireOpenTask(taskId);
 
@@ -122,10 +127,9 @@ public class FileServiceImpl implements FileService {
         }
 
         // 9. 写元数据；原始文件名为空时兜底成 fileId.扩展名
-        String originalName = file.getOriginalFilename();
         FileMeta meta = new FileMeta();
         meta.setFileId(fileId);
-        meta.setFileName(originalName == null || originalName.trim().isEmpty() ? fileId + "." + ext : originalName);
+        meta.setFileName(originalName.isEmpty() ? fileId + "." + ext : originalName);
         meta.setFilePath(relativePath);
         meta.setSize(file.getSize());
         meta.setType(type);

@@ -163,6 +163,11 @@ public class WorkServiceImpl implements WorkService {
         if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
             throw new BusinessException("标题不能为空");
         }
+        // 数据库 title 是 VARCHAR(200)，超长在这里拦下，避免插入时抛数据库异常变成 500
+        String title = dto.getTitle().trim();
+        if (title.length() > 200) {
+            throw new BusinessException("标题不能超过 200 个字符");
+        }
         if (dto.getCategoryId() == null) {
             throw new BusinessException("分类不能为空");
         }
@@ -197,7 +202,7 @@ public class WorkServiceImpl implements WorkService {
         // 7. 组装作品：新提交固定 pending、均分/浏览/点赞清零、作者是当前登录学生
         Work work = new Work();
         work.setTaskId(dto.getTaskId());
-        work.setTitle(dto.getTitle().trim());
+        work.setTitle(title);
         work.setDescription(dto.getDescription());
         work.setCoverFileId(coverFileId);
         work.setFileId(dto.getFileId());
@@ -254,6 +259,9 @@ public class WorkServiceImpl implements WorkService {
             String title = dto.getTitle().trim();
             if (title.isEmpty()) {
                 throw new BusinessException("标题不能为空");
+            }
+            if (title.length() > 200) {
+                throw new BusinessException("标题不能超过 200 个字符");
             }
             work.setTitle(title);
         }

@@ -31,14 +31,14 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 只映射预览解压目录（iframe 无法带 Authorization 头，只能匿名访问 /preview/**）。
+        // 原始上传文件（upload/zip、upload/image）不对外暴露，下载必须走 /api/files/{fileId}/download 做鉴权。
         String base = Paths.get(uploadPath).toAbsolutePath().normalize().toUri().toString();
         if (!base.endsWith("/")) {
             base = base + "/";
         }
         registry.addResourceHandler("/preview/**")
                 .addResourceLocations(base + "preview/");
-        registry.addResourceHandler("/upload/**")
-                .addResourceLocations(base);
     }
 
 }

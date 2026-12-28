@@ -65,6 +65,10 @@ public class CategoryServiceImpl implements CategoryService {
             throw new BusinessException("分类名称不能为空");
         }
         String name = dto.getName().trim();
+        // 数据库 name 是 VARCHAR(50)，超长在这里拦下，避免插入时抛数据库异常变成 500
+        if (name.length() > 50) {
+            throw new BusinessException("分类名称不能超过 50 个字符");
+        }
 
         Long parentId = dto.getParentId() == null ? 0L : dto.getParentId();
         if (parentId != 0L && categoryMapper.selectById(parentId) == null) {
@@ -93,6 +97,9 @@ public class CategoryServiceImpl implements CategoryService {
         String name=dto.getName()==null?null:dto.getName().trim();
         if(name==null||name.isEmpty()){
             throw new BusinessException("分类名称不能为空");
+        }
+        if (name.length() > 50) {
+            throw new BusinessException("分类名称不能超过 50 个字符");
         }
         Long parentId=dto.getParentId()==null? 0L:dto.getParentId();
         if(parentId!=0L){

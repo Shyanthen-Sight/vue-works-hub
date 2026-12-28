@@ -142,17 +142,82 @@ CREATE TABLE IF NOT EXISTS file_meta (
 
 -- ============================================================
 -- 初始数据
--- 密码规则（见接口文档 1.2）：账号后 6 位，库中以 BCrypt 存储
---   900001 -> 900001（老师）    900002 -> 900002（助教）
---   20210101 -> 210101（学生）  20210102 -> 210102
---   20210103 -> 210103（学生）
+-- 密码规则（见接口文档 1.2）：初始密码 = 账号后 6 位，库中以 BCrypt 存储（每人独立加盐，不能共用一条 hash）
+--   管理员：900001 -> 900001（张明，老师）   900002 -> 900002（李静，助教）
+--   学生  ：25计科1班共 62 人，学号 250223101101 ~ 250223101162，密码 = 学号后 6 位（如 250223101101 -> 101101）
 -- ============================================================
+
+-- 清理旧版脚本里的 3 个占位学生账号（若库是旧脚本初始化过的，重跑本脚本时会一并删掉）
+DELETE FROM sys_user WHERE role = 'student' AND username IN ('20210101', '20210102', '20210103');
+
 INSERT IGNORE INTO sys_user (id, username, password, real_name, role) VALUES
-(1, '900001',   '$2a$10$UN6kcL6q.Kqtm3zXy3oOOOTxbXM8ohUwz4W5qUYa2Yjxlt0k94TPG', '张明',   'admin'),
-(2, '900002',   '$2a$10$UN6kcL6q.Kqtm3zXy3oOOOTxbXM8ohUwz4W5qUYa2Yjxlt0k94TPG', '李静',   'admin'),
-(3, '20210101', '$2a$10$WIzSjDiSl6CMF9nsCBMDn.L69l44nDe5XjqKPlNHG/2qyfAZTRylK', '王小明', 'student'),
-(4, '20210102', '$2a$10$Gi8Dkv6KmWS3D9fDqB0JF.sKyfZUARDYJfh19YkjKyFNKEAhtzRe6', '李小红', 'student'),
-(5, '20210103', '$2a$10$b4X./yOrcGbQgGZwqtEAGe.phHC8gTgOfyZPd3c/IjIqhRKmtUx7q', '赵小刚', 'student');
+(1, '900001', '$2a$10$UN6kcL6q.Kqtm3zXy3oOOOTxbXM8ohUwz4W5qUYa2Yjxlt0k94TPG', '张明', 'admin'),
+(2, '900002', '$2a$10$GSAFISXI/C7NsudD7A5Heu/NIGficxKTiZgdLYCJbhEGVtAS6IyY6', '李静', 'admin');
+
+-- 25计科1班学生名单（62 人，与班级名单表逐条一致）
+INSERT IGNORE INTO sys_user (id, username, password, real_name, role) VALUES
+(6, '250223101101', '$2a$10$38.qPUUk9NCi5lK2kzxbG.BLlzWHNI.0hkdPgzt5r75LKe0RtHw7m', '柏佳亨', 'student'),
+(7, '250223101102', '$2a$10$aTTcNXL2U55Xgj9x8KGPou.BZmtvqH0jc10t4LbgHkEhzh7ahLiVi', '陈鸿钰', 'student'),
+(8, '250223101103', '$2a$10$qh3Ma.MRWAwjdUvXqx4k4ODRBGEXeI5ta/v21beX0zu46hosAs/bi', '陈丽晴', 'student'),
+(9, '250223101104', '$2a$10$2mIRNQqBS.9ZRSSHmUVc8.KYXrWgAfjP0k5yks64Tye7iSy.OxytO', '陈薪宇', 'student'),
+(10, '250223101105', '$2a$10$XH9NWIPac/m0BNC6bJQWIOh.4nNvru0XYgsh9zM5Na2CSARL4zqYK', '陈籽李', 'student'),
+(11, '250223101106', '$2a$10$inxNzEBrrv8FGu9G2lXvf.7R7i0.Qz4B5TI0ZrawZNl2z1fsfxKuq', '邓捷', 'student'),
+(12, '250223101107', '$2a$10$Uppa6dR9o4Bv2NRZdxW8TOl4j7R7O.IFZuL7EVxdXQrarOkAjlvxi', '邓娜娜', 'student'),
+(13, '250223101108', '$2a$10$nkr.Qdc.8hMNlp8Mp7IuCOPKw/1q0ZW4ADs6uvkoffhoZ07P2lZg6', '董胜男', 'student'),
+(14, '250223101109', '$2a$10$dq0nnnRkNHJrNJCq.oun.ukL8OlLGU9QmfC01D6lpd4XMeCXamb0e', '范词豪', 'student'),
+(15, '250223101110', '$2a$10$/JDj9aernsqug/6kzUxMc.jcvIwt9qAeL/aDqDcGlRcfhI8D0jJKS', '范开麒', 'student'),
+(16, '250223101111', '$2a$10$u1.NInnqCDxb5Z.8l3OeMuBQAJXfV.UA4lQXLYH9vo/Vfs2rRO0Di', '方浩', 'student'),
+(17, '250223101112', '$2a$10$PwwAzItv6joMQF/MWb9N9OU151KPk/7LBF7Zk5UKYYxOjj25LW1BO', '龚昌杰', 'student'),
+(18, '250223101113', '$2a$10$hwkNkAg08ffxYR6BirI9cOhwGJEKS15NgW9UFEwtmPOpf/D.dWVW.', '龚治瑞', 'student'),
+(19, '250223101114', '$2a$10$MEPu7r31Rprb5W6NVIaDau2EqWlEAgK9JZrVQFEMAWldqn7R8aFYm', '郭川源', 'student'),
+(20, '250223101115', '$2a$10$4uH/QnuSZ5DvjmNZ44cJTe/EuEHstYyA0lggNpL71Nv5PF4wp/HGi', '何有涛', 'student'),
+(21, '250223101116', '$2a$10$vSzwu9ep1zCFIvCk2k8pd.xHLYmczCbJaFYHmT97NxMwV2Oi5tHMC', '黄纾与', 'student'),
+(22, '250223101117', '$2a$10$hJtxBnz/g0shQ7dhYcc4DOzq58Y6Svt9BNOLzKkRM0CJR167B/5HO', '黄胜', 'student'),
+(23, '250223101118', '$2a$10$Th3xH/Og6EfWFRh9md8B6uwOk3uMaMTqL1.tqUv2MJzatG7E1kYJe', '黄毅', 'student'),
+(24, '250223101119', '$2a$10$XQgKpFCkOu0ULw1dfviivuYGpi58Rcbt1.X2jAQl612COwngqm45K', '姜华成', 'student'),
+(25, '250223101120', '$2a$10$ID7sx5GHJhd2HzVx8nW1Iepa98fSZTx9xFpOQ78L0xz1HEYQgXG3K', '姜家楷', 'student'),
+(26, '250223101121', '$2a$10$g9NWEpIG4n7XoqV6G6H27eqMYvRg8Bi8AMS2dsJ5ZpzX45tXVedEK', '黎桂森', 'student'),
+(27, '250223101122', '$2a$10$/RJVjiS.UxnV9K0T1Xf7feQjftwYWFD3SIBTNRcQ0LIvDrEb3XOgC', '李冰彬', 'student'),
+(28, '250223101123', '$2a$10$Im/l8Ml6Rzo9Ni6hRi3j/etuFLTMwH31QtgQGThSrtbuAuRXQ/Hbe', '李晶晶', 'student'),
+(29, '250223101124', '$2a$10$y.SpHhSEESaqwq4q6KaZse0K48SYw2odAxXb9zbKNruM7ZY6HX4eu', '李庆佳', 'student'),
+(30, '250223101125', '$2a$10$.EQ34gMjYJ8L6zBsaqpvs.MtDXh0fUuZHUmj/td29YcuJUExZ03im', '李庆梅', 'student'),
+(31, '250223101126', '$2a$10$GZIP2oGtYXbj0Ywh2XzCXulyeovcKe2pyJMP78EVRk3LdB.LUIKC2', '刘浩瑶', 'student'),
+(32, '250223101127', '$2a$10$EF88p8sA.fUHZLpJarJ93evi92.UTxzj7b4IBldZQASOdjszSmFBG', '龙美璇', 'student'),
+(33, '250223101128', '$2a$10$LviLtLirWypNY13D/RGCfuipN706TUUjfvW4bX6GR.FA8kStW5Mk.', '罗浩洋', 'student'),
+(34, '250223101129', '$2a$10$OqqMZHCTh0Gm0fY4o92j0.VXGfclQrriJjWxsGU90VAsiB4HoUb7C', '毛晓韬', 'student'),
+(35, '250223101130', '$2a$10$gLZ2Nj.lxNPG1UI9WKzZyOJAsqKc.a0.BdhKHwJPSxIEV3lNVcKfO', '潘永静', 'student'),
+(36, '250223101131', '$2a$10$7gE9tOx5ddp/Hq6m/Rc27Oyqm.DFy3zjP9SGnqapKdcXdW2wcObIm', '彭若轩', 'student'),
+(37, '250223101132', '$2a$10$8IrzMN1vXjz6Yw0O1lD8ae7/PsQ1100DIeJw.4Tzdbj5xHKL6LQ4e', '彭宇涵', 'student'),
+(38, '250223101133', '$2a$10$MufAuRHqatOK6arHrCNrL.G/DA7P1K1bKD8wZ.TCGiMP8TxvofsFe', '曲梦涵', 'student'),
+(39, '250223101134', '$2a$10$jOWwFXBLhPcXPfRVT0U/au4KAuYB2MX41oeN9Vx0j9yS7CfqNGpz6', '冉心宇', 'student'),
+(40, '250223101135', '$2a$10$k.AFjoZJW21k0jhZoIH9mOdu2wr0QXZaC1BLUbc6QpsbMjrgiUVjW', '任善雨', 'student'),
+(41, '250223101136', '$2a$10$..DxIwQzq/DSowP53ttlVe8gxfR7cFN58I7ll0BGjvH4Uo7RPaQM2', '盛新宇', 'student'),
+(42, '250223101137', '$2a$10$9byp1h/48TXb8CiYkVUKFuUzvK0OzcopifZwKihSrEfB7FubY7qgO', '谭俊熙', 'student'),
+(43, '250223101138', '$2a$10$GXUAFhmxlHStfBKQwCWRkuQDREPA19D0AuP19w3dr31Sehbqn10TC', '唐文强', 'student'),
+(44, '250223101139', '$2a$10$Q0lY1ntxCezdkUqQyxss1eGarBA6rkXDqMU6b5TZgz5K0ggV1eJta', '唐孝婷', 'student'),
+(45, '250223101140', '$2a$10$y.21vuMPCexXq54U1IZRTOJHG0nVwIHDKdvXz8aAd2Lxqx8MjVS4K', '田登', 'student'),
+(46, '250223101141', '$2a$10$b/7Ozx7sBevTUU502FBjdenAW1DwntfE5aTmidQg832q4v5B34xa6', '田倩', 'student'),
+(47, '250223101142', '$2a$10$l30dAPhJgjM7ypT5n27suupAM5tlMm89pEA27IDESN9XKz7bR5DEC', '汪子木', 'student'),
+(48, '250223101143', '$2a$10$yhIvrCNcNvI0P4TTZNkz4OAltjeJWlAPjg7V4pRmLIchLn6mnN38K', '王俊翔', 'student'),
+(49, '250223101144', '$2a$10$K4tAGQUFa/f4A2.1Y3eWj.V19SOcUjqegDKWFZeLsJBnG5BtEIYFG', '王亿', 'student'),
+(50, '250223101145', '$2a$10$9tMMvcAW91wJD1y6Ro.mAev20afsCpepuAqvHA8gCtzwqoSpRLR8a', '王语婷', 'student'),
+(51, '250223101146', '$2a$10$yqIn4JaOm5BSAsEM3ebn5.LW0PhPSmsbklRSHlR42IQGlfb9KeZSK', '向惠鑫', 'student'),
+(52, '250223101147', '$2a$10$Y3CocYEdiCnlHdGk3eTTneqb44XVdE.aBi1CzccR8IRRmeH55/gmm', '谢陶', 'student'),
+(53, '250223101148', '$2a$10$OoG9jWRAc8VMVQ/7lAOUF.NKB2LJHD7NAo3VwsCSCOCrcY.3djWNi', '徐源振', 'student'),
+(54, '250223101149', '$2a$10$nCIKBiWiuqwJ97HcY2jHpuMXa/1gjuaAKvcVe5tVRR8k2927lnSNm', '杨健安', 'student'),
+(55, '250223101150', '$2a$10$gowatV89HY0HHM478PLSt.Qny09LFVZWic2W5LM712iAnYquUWwma', '杨杰', 'student'),
+(56, '250223101151', '$2a$10$JObt2tSOCwK7QlQP/no3Aea51pTQIiIubLUVV/TdT2QJYGkAUkq7y', '杨雅迪', 'student'),
+(57, '250223101152', '$2a$10$sem7GC4/TCLRiDr9hE3qL.XkiWTF.SIGvzkP6zvh/09saC.b4yBBS', '杨淞淦', 'student'),
+(58, '250223101153', '$2a$10$o.ZEXorAuHRedC9I0IIP0uyneO46/1VDtKl9LVwHgCBb8yKR4yefa', '叶芷怡', 'student'),
+(59, '250223101154', '$2a$10$u2RBjTaGZ8Z6WWDRDmdYXuDfQrnbuUP4eLfqSj34l443MITlVInc2', '尹皓民', 'student'),
+(60, '250223101155', '$2a$10$gFEtxs1L6thxJ6AUQMaV/eFfjSKH6GSbonpHXEbxrNHjvr7mbpv/m', '余昕阳', 'student'),
+(61, '250223101156', '$2a$10$HRGC5ork2e.52aJeyYxOTu18sFm8xGzSH9IKeG/9OssJ.70xclbfG', '张浩', 'student'),
+(62, '250223101157', '$2a$10$P2HOlzdCC5H7RMtVyZFaK.MNOibPYbkYRXXTkSm.oBDzbCMn1Xt4.', '张宇羽', 'student'),
+(63, '250223101158', '$2a$10$Bm5vW75KqCpQF/TbEOFRle6vCOFTUbZ56TX6E5.P.ASUn3P6sBvyi', '张月秒', 'student'),
+(64, '250223101159', '$2a$10$0ElqOYcj2mEZw3Ew9LkWKeyJMX3VpmQlw5HCFW38bW5dtIrd6xYDm', '郑智开', 'student'),
+(65, '250223101160', '$2a$10$amVQfaesQj7Fytbnu.cg.eC0sR24zGFC6.Z0MJxyIvyDWEkWmk2pC', '周明伟', 'student'),
+(66, '250223101161', '$2a$10$S29BtTo79itY74w4WYsx.OpDncrgOuphsREacKxWWpbGLvjoUUlMC', '周悟', 'student'),
+(67, '250223101162', '$2a$10$wJZ0zFr/hmReCvRE/Vsi2ecIwKu3dZASPfteHVsvPkgVWdYj6/.2a', '庹展', 'student');
 
 INSERT IGNORE INTO category (id, name, parent_id, sort) VALUES
 (1, 'Web 应用', 0, 1),

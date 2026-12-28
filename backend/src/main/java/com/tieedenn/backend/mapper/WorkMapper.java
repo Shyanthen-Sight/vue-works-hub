@@ -7,6 +7,7 @@ import com.tieedenn.backend.vo.WorkVO;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * work 表（作品）的数据访问接口，SQL 写在 resources/mapper/WorkMapper.xml。
@@ -64,6 +65,21 @@ public interface WorkMapper {
 
     /** 查当前点赞数（点赞/取消后返回给前端） */
     Integer selectLikeCount(Long id);
+
+    /** 看板：全部作品数 */
+    int countAll();
+
+    /** 看板：按状态集合统计作品数（已通过数要传 passed + excellent） */
+    int countByStatuses(@Param("statuses") List<String> statuses);
+
+    /** 看板：最近 12 个月每月作品数（month / count） */
+    List<Map<String, Object>> countMonthly();
+
+    /** 看板：按分类统计作品数（name / value，未分类的归到「未分类」） */
+    List<Map<String, Object>> countByCategory();
+
+    /** 看板：热度排行前 limit 名（workId / title / viewCount / likeCount） */
+    List<Map<String, Object>> selectHotRanking(@Param("limit") int limit);
 
     /** 按 id 删除作品（调用前 Service 已级联删完子表） */
     int deleteById(Long id);

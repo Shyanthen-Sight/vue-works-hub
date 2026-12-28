@@ -50,6 +50,11 @@ public class TaskServiceImpl implements TaskService {
         if (dto == null || dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
             throw new BusinessException("任务标题不能为空");
         }
+        // 数据库 title 是 VARCHAR(200)，超长在这里拦下，避免插入时抛数据库异常变成 500
+        String title = dto.getTitle().trim();
+        if (title.length() > 200) {
+            throw new BusinessException("任务标题不能超过 200 个字符");
+        }
         if (dto.getDeadline() == null) {
             throw new BusinessException("截止时间不能为空");
         }
@@ -60,7 +65,7 @@ public class TaskServiceImpl implements TaskService {
         }
 
         Task task = new Task();
-        task.setTitle(dto.getTitle().trim());
+        task.setTitle(title);
         task.setDescription(dto.getDescription());
         task.setDeadline(dto.getDeadline());
         task.setCreatorId(UserContext.userId());
@@ -84,6 +89,9 @@ public class TaskServiceImpl implements TaskService {
             String title = dto.getTitle().trim();
             if (title.isEmpty()) {
                 throw new BusinessException("任务标题不能为空");
+            }
+            if (title.length() > 200) {
+                throw new BusinessException("任务标题不能超过 200 个字符");
             }
             task.setTitle(title);
         }

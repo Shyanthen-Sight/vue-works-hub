@@ -2,7 +2,35 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.CommentMapper">
 
-    <!-- 删除某作品的全部评论（删除作品级联用；评论模块其余 SQL 后续补） -->
+    <!-- 按作品分页查评论：sortOrder 已由 Service 归一化为 asc/desc，LEFT JOIN 取评论人 username -->
+    <select id="selectPage" resultType="com.tieedenn.backend.vo.CommentVO">
+        SELECT c.id, c.work_id, c.user_id, u.username, c.content, c.create_time
+        FROM comment c
+        LEFT JOIN sys_user u ON c.user_id = u.id
+        WHERE c.work_id = #{workId}
+        ORDER BY c.create_time ${sortOrder}, c.id ${sortOrder}
+    </select>
+
+    <!-- 按 id 查评论实体 -->
+    <select id="selectById" resultType="com.tieedenn.backend.entity.Comment">
+        SELECT id, work_id, user_id, content, create_time
+        FROM comment
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增评论：create_time 交给数据库默认值，自增 id 回填 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comment (work_id, user_id, content)
+        VALUES (#{workId}, #{userId}, #{content})
+    </insert>
+
+    <!-- 按 id 删除评论 -->
+    <delete id="deleteById">
+        DELETE FROM comment
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 删除某作品的全部评论（删除作品时级联清理用） -->
     <delete id="deleteByWorkId">
         DELETE FROM comment
         WHERE work_id = #{workId}

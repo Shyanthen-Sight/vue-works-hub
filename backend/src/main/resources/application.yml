@@ -26,7 +26,8 @@ mybatis:
 
 pagehelper:
   helper-dialect: mysql
-  reasonable: true
+  # false：页码超出末页时返回空列表（true 会把页码强行拉回最后一页，掩盖前端传错页码）
+  reasonable: false
   support-methods-arguments: true
 
 file:

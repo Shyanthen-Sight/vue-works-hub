@@ -2,7 +2,51 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.tieedenn.backend.mapper.ScoreRecordMapper">
 
-    <!-- 删除某作品的全部评分记录（删除作品级联用；评分模块其余 SQL 后续补） -->
+    <!-- 查某评分人对某作品的评分记录（(work_id, rater_id) 上有唯一索引，最多一条） -->
+    <select id="selectByWorkAndRater" resultType="com.tieedenn.backend.entity.ScoreRecord">
+        SELECT id, work_id, rater_id, ui_ux, code_quality, completeness, innovation, avg_score, create_time
+        FROM score_record
+        WHERE work_id = #{workId}
+          AND rater_id = #{raterId}
+    </select>
+
+    <!-- 查某作品的全部评分明细：LEFT JOIN sys_user 取评分人姓名 raterName -->
+    <select id="selectVOByWorkId" resultType="com.tieedenn.backend.vo.ScoreRecordVO">
+        SELECT s.id, s.work_id, s.rater_id, u.real_name AS raterName,
+               s.ui_ux, s.code_quality, s.completeness, s.innovation,
+               s.avg_score, s.create_time
+        FROM score_record s
+        LEFT JOIN sys_user u ON s.rater_id = u.id
+        WHERE s.work_id = #{workId}
+        ORDER BY s.create_time ASC, s.id ASC
+    </select>
+
+    <!-- 新增评分记录：create_time 交给数据库默认值，自增 id 回填 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO score_record (work_id, rater_id, ui_ux, code_quality, completeness, innovation, avg_score)
+        VALUES (#{workId}, #{raterId}, #{uiUx}, #{codeQuality}, #{completeness}, #{innovation}, #{avgScore})
+    </insert>
+
+    <!-- 改分：四维 + 单条均分 + 评分时间一起覆盖（create_time 用 Service 传的当前时间） -->
+    <update id="update">
+        UPDATE score_record
+        SET ui_ux = #{uiUx},
+            code_quality = #{codeQuality},
+            completeness = #{completeness},
+            innovation = #{innovation},
+            avg_score = #{avgScore},
+            create_time = #{createTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 某作品所有评分记录的平均分；没有记录时 AVG 返回 NULL，Service 里兜 0 -->
+    <select id="selectAvgScoreByWorkId" resultType="java.lang.Double">
+        SELECT AVG(avg_score)
+        FROM score_record
+        WHERE work_id = #{workId}
+    </select>
+
+    <!-- 删除某作品的全部评分记录（删除作品时级联清理用） -->
     <delete id="deleteByWorkId">
         DELETE FROM score_record
         WHERE work_id = #{workId}

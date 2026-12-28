@@ -32,8 +32,8 @@ id_rsa
 secrets/
 credentials.json
 
-# ===== 上传的作品文件（不入库） =====
-uploads/
+# ===== 上传的作品文件（不入库，运行时目录是 backend/upload/） =====
+backend/upload/
 
 # ===== 编辑器与系统文件 =====
 .vscode/*
