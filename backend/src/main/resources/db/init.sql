@@ -233,3 +233,34 @@ INSERT IGNORE INTO tag (id, name) VALUES
 INSERT IGNORE INTO task (id, title, description, deadline, creator_id, category_id, status) VALUES
 (1, '期中作品提交', '提交一个完整可运行的 Web 作品，压缩包内附 README 说明运行方式。', '2026-12-31 23:59:59', 1, 1, 'open'),
 (2, '数据可视化专题', '使用任意可视化库完成一个真实数据集的分析展示。', '2027-01-15 23:59:59', 1, 3, 'open');
+
+CREATE TABLE IF NOT EXISTS notice (
+                                      id BIGINT NOT NULL AUTO_INCREMENT COMMENT '公告ID',
+                                      title VARCHAR(200) NOT NULL COMMENT '公告标题',
+                                      content MEDIUMTEXT NOT NULL COMMENT '富文本 HTML（白名单过滤后）',
+                                      is_pinned TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否置顶 0否1是',
+                                      creator_id BIGINT NOT NULL COMMENT '发布人 sys_user.id',
+                                      deleted TINYINT(1) NOT NULL DEFAULT 0 COMMENT '逻辑删除 0否1是',
+                                      create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
+                                      update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后编辑时间',
+                                      PRIMARY KEY (id), KEY idx_pinned_time (is_pinned, create_time), KEY idx_creator (creator_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '公告表';
+
+CREATE TABLE IF NOT EXISTS notice_read (
+                                           id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+                                           notice_id BIGINT NOT NULL COMMENT '公告ID',
+                                           user_id BIGINT NOT NULL COMMENT '确认用户ID',
+                                           confirm_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '确认时间',
+                                           PRIMARY KEY (id), UNIQUE KEY uk_notice_user (notice_id, user_id), KEY idx_user (user_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '公告已读确认表';
+
+CREATE TABLE IF NOT EXISTS notice_attachment (
+                                                 id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+                                                 notice_id BIGINT NOT NULL COMMENT '公告ID',
+                                                 file_id VARCHAR(64) NOT NULL COMMENT 'file_meta.file_id',
+                                                 file_name VARCHAR(255) NOT NULL COMMENT '原始文件名',
+                                                 `type` VARCHAR(20) NOT NULL COMMENT 'image/attachment',
+                                                 `size` BIGINT NOT NULL DEFAULT 0 COMMENT '字节数',
+                                                 create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '关联时间',
+                                                 PRIMARY KEY (id), KEY idx_notice (notice_id), KEY idx_file (file_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '公告附件关联表';

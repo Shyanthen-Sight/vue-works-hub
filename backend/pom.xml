@@ -28,6 +28,10 @@
     </scm>
     <properties>
         <java.version>25</java.version>
+        <!-- Mockito 作为 JVM Agent 加载，消除 JDK 25 的动态 agent 警告（版本与 Boot 4.2.0 托管一致） -->
+        <mockito.version>5.24.0</mockito.version>
+        <!-- 覆盖 Boot 4.2.0 自带的 Tomcat 11.0.27，修复 IDEA 报出的传递依赖安全告警 -->
+        <tomcat.version>11.0.29</tomcat.version>
     </properties>
     <dependencies>
         <dependency>
@@ -83,6 +87,13 @@
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.18.3</version>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -127,6 +138,14 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar -Xshare:off</argLine>
+                </configuration>
+            </plugin>
+
         </plugins>
     </build>
 
