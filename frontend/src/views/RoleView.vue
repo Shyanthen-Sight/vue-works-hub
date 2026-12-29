@@ -122,13 +122,6 @@ onBeforeUnmount(() => {
 <template>
   <el-main class="role-main">
     <el-card class="role-card" shadow="never">
-      <template #header>
-        <div class="role-header">
-          <span class="role-title">角色管理</span>
-          <span class="role-total">共 {{ total }} 位用户</span>
-        </div>
-      </template>
-
       <div class="role-toolbar">
         <div class="role-filters">
           <el-input
@@ -203,7 +196,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .role-main {
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -234,20 +227,6 @@ onBeforeUnmount(() => {
   height: var(--role-row-height, 44px);
   padding-top: 0;
   padding-bottom: 0;
-}
-.role-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.role-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--vwh-text);
-}
-.role-total {
-  font-size: 13px;
-  color: var(--vwh-text-secondary);
 }
 .role-toolbar {
   display: flex;

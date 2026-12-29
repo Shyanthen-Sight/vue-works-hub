@@ -143,11 +143,15 @@ export function setupNoticeMock(): void {
   })
 
   // 3.10.10 POST /api/notices/attachments —— 先于 /{id} 注册
-  Mock.mock(/^\/api\/notices\/attachments(\?.*)?$/, 'post', () => {
+  Mock.mock(/^\/api\/notices\/attachments(\?.*)?$/, 'post', (options) => {
+    const body = options.body as unknown
+    const isImage =
+      (typeof FormData !== 'undefined' && body instanceof FormData && body.get('type') === 'image') ||
+      String(body ?? '').includes('type=image')
     const attachment: NoticeAttachment = {
       fileId: `f_${Date.now()}`,
-      fileName: '公告附件.pdf',
-      type: 'attachment',
+      fileName: isImage ? '公告图片.png' : '公告附件.pdf',
+      type: isImage ? 'image' : 'attachment',
       size: 10240,
     }
     return mockResult(attachment)

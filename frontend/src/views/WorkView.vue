@@ -177,13 +177,6 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 <template>
   <el-main class="work-main">
     <el-card class="work-card" shadow="never">
-      <template #header>
-        <div class="card-header">
-          <span class="card-title">作品列表</span>
-          <span class="card-total">共 {{ total }} 件</span>
-        </div>
-      </template>
-
       <div class="work-toolbar">
         <div class="work-filters">
           <el-input
@@ -290,12 +283,9 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 </template>
 
 <style scoped>
-.work-main { padding: 24px; display: flex; flex-direction: column; }
+.work-main { padding: 0; display: flex; flex-direction: column; }
 .work-card { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 0; }
 .work-card :deep(.el-card__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.card-header { display: flex; align-items: center; justify-content: space-between; }
-.card-title { font-size: 16px; font-weight: 600; color: var(--vwh-text); }
-.card-total { font-size: 13px; color: var(--vwh-text-secondary); }
 .work-toolbar { margin-bottom: 16px; flex-shrink: 0; }
 .work-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .filter-keyword { width: 200px; }

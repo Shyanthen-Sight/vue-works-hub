@@ -141,7 +141,6 @@ onMounted(() => {
   <el-card class="panel-card" shadow="never">
     <template #header>
       <div class="card-header">
-        <span class="card-title">分类管理</span>
         <el-button v-if="isAdmin" type="primary" :icon="Plus" @click="openCreate">
           新增分类
         </el-button>
@@ -224,11 +223,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--vwh-text);
 }
 .tree-area {
   flex: 1;

@@ -211,13 +211,6 @@ onBeforeUnmount(() => {
 <template>
   <el-main class="task-main">
     <el-card class="task-card" shadow="never">
-      <template #header>
-        <div class="task-header">
-          <span class="task-title">任务列表</span>
-          <span class="task-total">共 {{ total }} 条</span>
-        </div>
-      </template>
-
       <div class="task-toolbar">
         <div class="task-filters">
           <el-input
@@ -337,7 +330,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .task-main {
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -370,20 +363,6 @@ onBeforeUnmount(() => {
   height: var(--task-row-height, 44px);
   padding-top: 0;
   padding-bottom: 0;
-}
-.task-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.task-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--vwh-text);
-}
-.task-total {
-  font-size: 13px;
-  color: var(--vwh-text-secondary);
 }
 .task-toolbar {
   display: flex;

@@ -96,13 +96,6 @@ onBeforeUnmount(() => {
 <template>
   <el-main class="login-log-main">
     <el-card class="login-log-card" shadow="never">
-      <template #header>
-        <div class="log-header">
-          <span class="log-title">登录日志</span>
-          <span class="log-total">共 {{ total }} 条</span>
-        </div>
-      </template>
-
       <div class="log-toolbar">
         <div class="log-filters">
           <el-input
@@ -185,7 +178,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .login-log-main {
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -216,20 +209,6 @@ onBeforeUnmount(() => {
   height: var(--login-log-row-height, 44px);
   padding-top: 0;
   padding-bottom: 0;
-}
-.log-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.log-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--vwh-text);
-}
-.log-total {
-  font-size: 13px;
-  color: var(--vwh-text-secondary);
 }
 .log-toolbar {
   margin-bottom: 16px;

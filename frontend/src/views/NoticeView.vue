@@ -24,6 +24,7 @@ import { useNoticeStore } from '@/stores/notice'
 import { useUserStore } from '@/stores/user'
 import type { Notice, NoticeAttachment, NoticeReader } from '@/types'
 import AppDialog from '@/components/common/AppDialog.vue'
+import RichTextEditor from '@/components/common/RichTextEditor.vue'
 
 const user = useUserStore()
 const noticeStore = useNoticeStore()
@@ -168,13 +169,11 @@ async function handleDelete(row: Notice): Promise<void> {
   }
 }
 
-// ---------- 发布 / 编辑弹窗（原生 contenteditable 轻量富文本） ----------
+// ---------- 发布 / 编辑弹窗（wangEditor-next 富文本） ----------
 const formVisible = ref(false)
 const editingId = ref<number | null>(null)
 const submitting = ref(false)
 const formRef = ref<FormInstance>()
-const editorRef = ref<HTMLElement | null>(null)
-const imageInputRef = ref<HTMLInputElement | null>(null)
 const attachmentInputRef = ref<HTMLInputElement | null>(null)
 const uploading = ref(false)
 
@@ -190,43 +189,6 @@ const rules: FormRules = {
     { required: true, message: '请输入公告标题', trigger: 'blur' },
     { max: 200, message: '标题不能超过 200 字', trigger: 'blur' },
   ],
-}
-
-function syncEditor(): void {
-  form.content = editorRef.value?.innerHTML ?? ''
-}
-
-function execCommand(command: string, value?: string): void {
-  editorRef.value?.focus()
-  document.execCommand(command, false, value)
-  syncEditor()
-}
-
-function triggerImageUpload(): void {
-  imageInputRef.value?.click()
-}
-
-async function onImageChange(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-  uploading.value = true
-  try {
-    const att = await uploadNoticeAttachment(file, 'image')
-    editorRef.value?.focus()
-    document.execCommand(
-      'insertHTML',
-      false,
-      `<img src="${downloadUrl(att.fileId)}" alt="${att.fileName}" />`,
-    )
-    syncEditor()
-    ElMessage.success('图片已插入正文')
-  } catch {
-    // 拦截器已提示
-  } finally {
-    uploading.value = false
-  }
 }
 
 async function onAttachmentChange(event: Event): Promise<void> {
@@ -262,8 +224,6 @@ async function handleCreate(): Promise<void> {
   editingId.value = null
   resetForm()
   formVisible.value = true
-  await nextTick()
-  if (editorRef.value) editorRef.value.innerHTML = ''
 }
 
 async function handleEdit(row: Notice): Promise<void> {
@@ -276,8 +236,6 @@ async function handleEdit(row: Notice): Promise<void> {
     form.attachments = [...detailData.attachments]
     formRef.value?.clearValidate()
     formVisible.value = true
-    await nextTick()
-    if (editorRef.value) editorRef.value.innerHTML = detailData.content
   } catch {
     // 拦截器已提示
   }
@@ -285,7 +243,6 @@ async function handleEdit(row: Notice): Promise<void> {
 
 async function handleSubmit(): Promise<void> {
   if (!formRef.value) return
-  syncEditor()
   try {
     await formRef.value.validate()
   } catch {
@@ -367,9 +324,10 @@ function handleReaderFilter(): void {
 
 // ---------- 更多操作下拉 ----------
 function handleMoreCommand(command: unknown): void {
-  const cmd = command as { action: 'pin' | 'edit' | 'readers' | 'delete'; row: Notice }
+  const cmd = command as { action: 'confirm' | 'pin' | 'edit' | 'readers' | 'delete'; row: Notice }
   if (!cmd?.row) return
-  if (cmd.action === 'pin') void handleTogglePin(cmd.row)
+  if (cmd.action === 'confirm') void handleConfirm(cmd.row.id)
+  else if (cmd.action === 'pin') void handleTogglePin(cmd.row)
   else if (cmd.action === 'edit') void handleEdit(cmd.row)
   else if (cmd.action === 'readers') void handleReaders(cmd.row)
   else if (cmd.action === 'delete') void handleDelete(cmd.row)
@@ -396,13 +354,6 @@ onBeforeUnmount(() => {
 <template>
   <el-main class="notice-main">
     <el-card class="notice-card" shadow="never">
-      <template #header>
-        <div class="notice-header">
-          <span class="notice-title">公告管理</span>
-          <span class="notice-total">共 {{ total }} 条</span>
-        </div>
-      </template>
-
       <div class="notice-toolbar">
         <div class="notice-filters">
           <el-input
@@ -472,34 +423,48 @@ onBeforeUnmount(() => {
             </template>
           </el-table-column>
           <el-table-column prop="createTime" label="发布时间" width="170" />
-          <el-table-column label="操作" width="150" align="center" fixed="right">
+          <el-table-column
+            label="操作"
+            width="160"
+            align="left"
+            fixed="right"
+            class-name="notice-actions-col"
+          >
             <template #default="{ row }">
-              <el-button link type="primary" @click="handleDetail(row)">详情</el-button>
-              <el-button
-                v-if="!row.confirmed"
-                link
-                type="primary"
-                @click="handleConfirm(row.id)"
-              >
-                确认
-              </el-button>
-              <el-dropdown v-if="isAdmin" @command="handleMoreCommand">
-                <el-button link type="primary">
-                  更多<el-icon class="el-icon--right"><ArrowDown /></el-icon>
-                </el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item :command="{ action: 'pin', row }">
-                      {{ row.isPinned ? '取消置顶' : '置顶' }}
-                    </el-dropdown-item>
-                    <el-dropdown-item :command="{ action: 'edit', row }">编辑</el-dropdown-item>
-                    <el-dropdown-item :command="{ action: 'readers', row }">确认名单</el-dropdown-item>
-                    <el-dropdown-item :command="{ action: 'delete', row }" divided>
-                      删除
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
+              <div class="notice-actions">
+                <el-button link type="primary" @click="handleDetail(row)">详情</el-button>
+                <span class="notice-action-divider" aria-hidden="true"></span>
+                <el-dropdown @command="handleMoreCommand">
+                  <el-button link type="primary">
+                    更多<el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                  </el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item
+                        v-if="!row.confirmed"
+                        :command="{ action: 'confirm', row }"
+                      >
+                        已读确认
+                      </el-dropdown-item>
+                      <template v-if="isAdmin">
+                        <el-dropdown-item
+                          :command="{ action: 'pin', row }"
+                          :divided="!row.confirmed"
+                        >
+                          {{ row.isPinned ? '取消置顶' : '置顶' }}
+                        </el-dropdown-item>
+                        <el-dropdown-item :command="{ action: 'edit', row }">编辑</el-dropdown-item>
+                        <el-dropdown-item :command="{ action: 'readers', row }">
+                          确认名单
+                        </el-dropdown-item>
+                        <el-dropdown-item :command="{ action: 'delete', row }" divided>
+                          删除
+                        </el-dropdown-item>
+                      </template>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -520,12 +485,14 @@ onBeforeUnmount(() => {
         <div class="detail-meta">
           <el-tag v-if="detail.isPinned" type="danger" effect="plain" size="small">置顶</el-tag>
           <span>发布人：{{ detail.creatorName }}</span>
+          <span class="detail-meta-sep" aria-hidden="true"></span>
           <span>发布时间：{{ detail.createTime }}</span>
+          <span class="detail-meta-sep" aria-hidden="true"></span>
           <span>确认：{{ detail.readCount }} / {{ detail.totalUserCount }}</span>
         </div>
         <div class="detail-rich" v-html="detail.content" />
         <div v-if="detail.attachments.length" class="detail-attachments">
-          <div class="detail-attachments-title">附件</div>
+          <div class="detail-attachments-title">附件（{{ detail.attachments.length }}）</div>
           <a
             v-for="att in detail.attachments"
             :key="att.fileId"
@@ -560,8 +527,9 @@ onBeforeUnmount(() => {
       v-model="formVisible"
       :title="editingId === null ? '发布公告' : '编辑公告'"
       width="720px"
+      destroy-on-close
     >
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="76px">
+      <el-form ref="formRef" class="notice-form" :model="form" :rules="rules" label-width="92px">
         <el-form-item label="公告标题" prop="title">
           <el-input
             v-model="form.title"
@@ -571,36 +539,13 @@ onBeforeUnmount(() => {
           />
         </el-form-item>
         <el-form-item label="公告正文">
-          <div class="editor-box">
-            <div class="editor-toolbar">
-              <el-button link @click="execCommand('bold')"><b>B</b></el-button>
-              <el-button link @click="execCommand('italic')"><i>I</i></el-button>
-              <el-button link @click="execCommand('underline')"><u>U</u></el-button>
-              <el-button link @click="execCommand('insertUnorderedList')">无序列表</el-button>
-              <el-button link @click="execCommand('insertOrderedList')">有序列表</el-button>
-              <el-button link :loading="uploading" @click="triggerImageUpload">
-                <el-icon><Upload /></el-icon> 图片
-              </el-button>
-              <input
-                ref="imageInputRef"
-                type="file"
-                accept="image/*"
-                hidden
-                @change="onImageChange"
-              />
-            </div>
-            <div
-              ref="editorRef"
-              class="editor-content"
-              contenteditable="true"
-              placeholder="请输入公告正文，支持富文本与图片"
-              @input="syncEditor"
-            />
-          </div>
+          <RichTextEditor v-model="form.content" :height="260" />
         </el-form-item>
         <el-form-item label="置顶">
-          <el-switch v-model="form.isPinned" />
-          <span class="form-hint">置顶公告按发布时间倒序排在最前，允许多条同时置顶</span>
+          <div class="pin-field">
+            <el-switch v-model="form.isPinned" />
+            <div class="form-hint">置顶公告按发布时间倒序排在最前，允许多条同时置顶</div>
+          </div>
         </el-form-item>
         <el-form-item label="附件">
           <div class="attachment-editor">
@@ -663,7 +608,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .notice-main {
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -695,19 +640,27 @@ onBeforeUnmount(() => {
   padding-top: 0;
   padding-bottom: 0;
 }
-.notice-header {
+/* 操作列：统一「详情 | 更多」两段式，左对齐固定位置，不随行状态跳动 */
+.notice-table :deep(.notice-actions-col .cell) {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  padding-left: 16px;
+  padding-right: 8px;
+  white-space: nowrap;
 }
-.notice-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--vwh-text);
+.notice-actions {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
-.notice-total {
-  font-size: 13px;
-  color: var(--vwh-text-secondary);
+.notice-action-divider {
+  width: 1px;
+  height: 12px;
+  margin: 0 10px;
+  background-color: var(--vwh-border);
+}
+.notice-actions :deep(.el-dropdown) {
+  margin-left: 0;
 }
 .notice-toolbar {
   display: flex;
@@ -742,20 +695,28 @@ onBeforeUnmount(() => {
   margin-right: 6px;
 }
 
-/* 详情 */
+/* 详情：浅底元信息条 + 独立正文 + 卡片化附件列表 + 弱化确认时间 */
 .detail-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--vwh-border);
-  font-size: 13px;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  background: var(--vwh-bg);
+  border-left: 3px solid var(--vwh-primary);
+  font-size: 12px;
   color: var(--vwh-text-secondary);
 }
+.detail-meta-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--vwh-border);
+}
 .detail-rich {
+  padding: 0 2px 4px;
   line-height: 1.8;
+  font-size: 14px;
   color: var(--vwh-text);
   word-break: break-word;
 }
@@ -764,75 +725,62 @@ onBeforeUnmount(() => {
   height: auto;
 }
 .detail-attachments {
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid var(--vwh-border);
+  margin-top: 20px;
+  padding: 14px;
+  background: var(--vwh-bg);
 }
 .detail-attachments-title {
   font-size: 13px;
   font-weight: 600;
-  margin-bottom: 8px;
+  color: var(--vwh-text);
+  margin-bottom: 10px;
 }
 .attachment-link {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  background: var(--vwh-surface);
+  border: 1px solid var(--vwh-border);
   color: var(--vwh-primary);
   text-decoration: none;
   font-size: 13px;
 }
+.attachment-link:first-of-type {
+  margin-top: 0;
+}
 .attachment-link:hover {
   background: var(--vwh-primary-lightest);
+  border-color: var(--vwh-primary-lighter);
 }
 .attachment-size {
+  margin-left: auto;
+  font-size: 12px;
   color: var(--vwh-text-secondary);
 }
 .detail-confirm-time {
-  margin-top: 12px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--vwh-border);
   font-size: 12px;
-  color: var(--vwh-text-secondary);
-}
-
-/* 富文本编辑器 */
-.editor-box {
-  width: 100%;
-  border: 1px solid var(--vwh-border);
-}
-.editor-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 6px 8px;
-  background: #f8fafc;
-  border-bottom: 1px solid var(--vwh-border);
-}
-.editor-toolbar .el-button {
-  height: 26px;
-  padding: 0 8px;
-  font-size: 13px;
-}
-.editor-content {
-  min-height: 180px;
-  max-height: 320px;
-  overflow-y: auto;
-  padding: 10px 12px;
-  line-height: 1.7;
-  outline: none;
-}
-.editor-content:empty::before {
-  content: attr(placeholder);
   color: var(--vwh-text-placeholder);
 }
-.editor-content :deep(img) {
-  max-width: 100%;
-  height: auto;
+
+/* 发布/编辑弹窗表单：标签不换行，置顶说明另起一行并弱化显示 */
+.notice-form :deep(.el-form-item__label) {
+  white-space: nowrap;
+}
+.pin-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 .form-hint {
-  margin-left: 12px;
   font-size: 12px;
-  color: var(--vwh-text-secondary);
+  line-height: 1.5;
+  color: var(--vwh-text-placeholder);
 }
 .attachment-editor {
   display: flex;

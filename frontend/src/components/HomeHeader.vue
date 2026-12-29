@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { Present, Service } from '@element-plus/icons-vue'
 import { getCurrentUser } from '@/api/auth'
 import type { LoginUser } from '@/types'
 import AppDialog from '@/components/common/AppDialog.vue'
 
+const route = useRoute()
 const currentUser = ref<LoginUser | null>(null)
 const dialogVisible = ref(false)
 const contactVisible = ref(false)
@@ -20,9 +22,7 @@ onMounted(async () => {
 
 <template>
   <el-header class="home-header">
-    <el-tag size="small" effect="dark">
-      {{ currentUser?.role === 'admin' ? '老师' : '学生' }}
-    </el-tag>
+    <div class="header-title">{{ route.meta.title }}</div>
     <div class="header-right">
       <!-- 图标操作组-->
       <div class="header-actions">
@@ -115,6 +115,13 @@ onMounted(async () => {
   justify-content: space-between;
   background: var(--vwh-surface);
   border-bottom: 1px solid var(--vwh-border);
+}
+/* 当前菜单名称：与卡片内容左边距对齐 */
+.header-title {
+  padding-left: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--vwh-text);
 }
 .header-right {
   display: flex;

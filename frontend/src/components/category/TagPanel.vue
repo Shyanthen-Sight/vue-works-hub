@@ -95,7 +95,6 @@ onMounted(() => {
   <el-card class="panel-card" shadow="never">
     <template #header>
       <div class="card-header">
-        <span class="card-title">标签管理</span>
         <el-button v-if="isAdmin" type="primary" :icon="Plus" @click="openTagCreate">
           新增标签
         </el-button>
@@ -156,11 +155,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--vwh-text);
 }
 .tag-area {
   flex: 1;

@@ -19,7 +19,7 @@ const isAdmin = computed(() => user.role === 'admin')
 
 <style scoped>
 .category-main {
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
