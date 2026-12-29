@@ -65,6 +65,39 @@ const routes: RouteRecordRaw[] = [
         props: { title: '资源管理' },
         meta: { title: '资源管理' },
       },
+      {
+        path: 'notice',
+        name: 'notice',
+        component: () => import('@/views/NoticeView.vue'),
+        meta: { title: '公告管理' },
+      },
+      {
+        path: 'role',
+        name: 'role',
+        component: () => import('@/views/RoleView.vue'),
+        meta: { title: '角色管理', requiresAdmin: true },
+      },
+      {
+        path: 'log',
+        name: 'log',
+        redirect: '/log/login',
+        meta: { requiresAdmin: true },
+        children: [
+          {
+            path: 'login',
+            name: 'login-log',
+            component: () => import('@/views/LoginLogView.vue'),
+            meta: { title: '登录日志', requiresAdmin: true },
+          },
+          {
+            path: 'operation',
+            name: 'operation-log',
+            component: () => import('@/views/OperationLogView.vue'),
+            meta: { title: '操作日志', requiresAdmin: true },
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -92,6 +125,10 @@ router.beforeEach((to) => {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
   if (to.name === 'login' && user.token) {
+    return { name: 'home' }
+  }
+  // 仅管理员页面：非 admin 送回首页（真正鉴权在后端 @RequireRole / @RequireRole("admin")）
+  if (to.meta.requiresAdmin && user.role !== 'admin') {
     return { name: 'home' }
   }
   return true

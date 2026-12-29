@@ -140,7 +140,7 @@ const recentActivities = [
   position: absolute;
   inset: 0;
   background: url('/black-scales.png') repeat center center / 80px 80px;
-  opacity: 0.45;
+  opacity: 0.5;
   pointer-events: none;
 }
 .stat-item {

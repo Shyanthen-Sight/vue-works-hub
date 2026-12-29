@@ -234,3 +234,47 @@ export interface NoticeReader {
   confirmed: boolean
   confirmTime: string | null
 }
+
+/** 4.16 UserItem 用户列表项 */
+export interface UserItem {
+  id: number
+  username: string
+  realName: string
+  role: Role
+  createTime: string
+}
+
+/** 4.17 LoginLog 登录日志对象 */
+export interface LoginLog {
+  id: number
+  userId: number | null
+  username: string
+  realName: string | null
+  role: Role | null
+  type: 'login' | 'logout'
+  success: boolean
+  msg: string
+  ip: string
+  createTime: string
+}
+
+/** 4.18 OperationLog 操作日志对象 */
+export interface OperationLog {
+  id: number
+  userId: number
+  username: string
+  realName: string
+  role: Role
+  module: string
+  action: string
+  method: 'POST' | 'PUT' | 'DELETE'
+  uri: string
+  params: string | null
+  success: boolean
+  code: number
+  msg: string
+  httpStatus: number
+  durationMs: number
+  ip: string
+  createTime: string
+}

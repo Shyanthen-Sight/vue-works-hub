@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import type { Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { logout } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
+import { useNoticeStore } from '@/stores/notice'
 import {
   SwitchButton,
   DataBoard,
@@ -12,18 +14,39 @@ import {
   Star,
   ChatDotRound,
   FolderOpened,
+  Document,
+  Bell,
+  UserFilled,
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
 const user = useUserStore()
+const noticeStore = useNoticeStore()
 const loggingOut = ref(false)
 
 // 高亮跟随当前路由（刷新、前进后退、直接输入地址都能正确高亮）
 const activeMenu = computed(() => route.path)
 
-/* index 改为路由地址，配合 el-menu 的 router 模式即可点击跳转 */
-const menuItems = [
+const isAdmin = computed(() => user.role === 'admin')
+// 当前路由位于 /log 下时自动展开「系统日志」子菜单
+const openedMenus = computed(() => (route.path.startsWith('/log') ? ['/log'] : []))
+
+// 切页时刷新红点；公告页内发布 / 删除 / 确认后会直接调用 noticeStore.refreshUnreadCount()
+watch(() => route.fullPath, () => void noticeStore.refreshUnreadCount(), { immediate: true })
+
+
+
+interface MenuItem {
+  index: string
+  label: string
+  icon: Component
+  adminOnly?: boolean
+  badge?: boolean
+}
+
+/* index 改为路由地址，配合 onSelect 点击跳转 */
+const menuItems: MenuItem[] = [
   { index: '/dashboard', label: '首页看板', icon: DataBoard },
   { index: '/task', label: '任务管理', icon: List },
   { index: '/work', label: '作品管理', icon: Collection },
@@ -31,7 +54,15 @@ const menuItems = [
   { index: '/score', label: '评分管理', icon: Star },
   { index: '/comment', label: '评论管理', icon: ChatDotRound },
   { index: '/resource', label: '资源管理', icon: FolderOpened },
+  { index: '/notice', label: '公告管理', icon: Bell, badge: true },
+  { index: '/role', label: '角色管理', icon: UserFilled, adminOnly: true },
 ]
+
+// 按角色过滤可见项；真正权限仍由后端 @RequireRole("admin") 硬校验
+const visibleMenuItems = computed(() =>
+  menuItems.filter((item) => !item.adminOnly || isAdmin.value),
+)
+
 
 function onSelect(index: string) {
   router.push(index)
@@ -58,15 +89,32 @@ async function onLogout() {
       <img src="/logo.svg" alt="VWH" />
       <span>Vue Works Hub</span>
     </div>
-    <el-menu :default-active="activeMenu" @select="onSelect" class="aside-menu">
+    <el-menu
+      :default-active="activeMenu"
+      :default-openeds="openedMenus"
+      @select="onSelect"
+      class="aside-menu"
+    >
       <el-menu-item
-        v-for="item in menuItems"
+        v-for="item in visibleMenuItems"
         :key="item.index"
         :index="item.index"
       >
         <el-icon class="menu-icon"><component :is="item.icon" /></el-icon>
         <span>{{ item.label }}</span>
+        <span v-if="item.badge && noticeStore.unreadCount > 0" class="menu-badge">
+          {{ noticeStore.unreadCount > 99 ? '99+' : noticeStore.unreadCount }}
+        </span>
       </el-menu-item>
+
+      <el-sub-menu v-if="isAdmin" index="/log">
+        <template #title>
+          <el-icon class="menu-icon"><Document /></el-icon>
+          <span>系统日志</span>
+        </template>
+        <el-menu-item index="/log/login">登录日志</el-menu-item>
+        <el-menu-item index="/log/operation">操作日志</el-menu-item>
+      </el-sub-menu>
     </el-menu>
     <!-- 退出登录：固定在侧栏最底部，居中 -->
     <div class="aside-logout">
@@ -141,6 +189,7 @@ async function onLogout() {
   transition: color 0.2s ease;
 }
 .aside-menu :deep(.el-menu-item) {
+  position: relative;
   font-weight: 500;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -191,6 +240,46 @@ async function onLogout() {
 }
 .logout-btn.el-button:not(.is-disabled):hover .logout-icon {
   color: var(--side-text);
+}
+
+/* 系统日志子菜单：与一级菜单同色系，子项缩进对齐 */
+.aside-menu :deep(.el-sub-menu__title) {
+  height: 48px;
+  line-height: 48px;
+  color: var(--side-text);
+  border-right: none;
+}
+.aside-menu :deep(.el-sub-menu__title:hover) {
+  background-color: var(--side-hover);
+  color: var(--side-text-strong);
+}
+.aside-menu :deep(.el-sub-menu__title .menu-icon) {
+  color: var(--side-text-muted);
+}
+.aside-menu :deep(.el-sub-menu .el-menu-item) {
+  height: 44px;
+  line-height: 44px;
+  padding-left: 48px !important;
+  background-color: var(--side-bg);
+}
+/* 公告未读红点：以整行菜单项为定位基准，固定在行内右侧垂直居中 */
+.menu-badge {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background-color: #f56c6c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
 }
 
 /* 小屏隐藏侧栏 */

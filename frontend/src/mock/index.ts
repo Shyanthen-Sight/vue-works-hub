@@ -5,6 +5,9 @@ import { setupCategoryMock } from './category'
 import { setupTagMock } from './tag'
 import { setupWorkMock } from './work'
 import { setupFileMock } from './file'
+import { setupNoticeMock } from './notice'
+import { setupUserMock } from './user'
+import { setupLogMock } from './log'
 
 export { mockResult, mockUser } from './shared'
 
@@ -20,6 +23,11 @@ export function setupMock() {
   setupTagMock()
   setupWorkMock()
   setupFileMock()
+  setupNoticeMock()
+  setupUserMock()
+  setupLogMock()
 
-  console.info('[mock] 已注册 login / logout / auth/me / tasks / categories / tags / works / files')
+  console.info(
+    '[mock] 已注册 login / logout / auth/me / tasks / categories / tags / works / files / notices / users / logs',
+  )
 }
