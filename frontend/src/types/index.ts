@@ -200,3 +200,37 @@ export interface ScoreSummary {
   scoreCount: number
   records: ScoreRecord[]
 }
+
+/** 4.13 Notice 公告对象 */
+export interface Notice {
+  id: number
+  title: string
+  content: string
+  isPinned: boolean
+  creatorId: number
+  creatorName: string
+  attachments: NoticeAttachment[]
+  readCount: number
+  totalUserCount: number
+  confirmed: boolean
+  confirmTime: string | null
+  createTime: string
+  updateTime: string
+}
+
+/** 4.14 NoticeAttachment 公告附件对象 */
+export interface NoticeAttachment {
+  fileId: string
+  fileName: string
+  type: 'image' | 'attachment'
+  size: number
+}
+
+/** 4.15 NoticeReader 公告确认名单项 */
+export interface NoticeReader {
+  userId: number
+  username: string
+  realName: string
+  confirmed: boolean
+  confirmTime: string | null
+}

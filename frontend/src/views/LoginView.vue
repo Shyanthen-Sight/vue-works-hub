@@ -66,6 +66,9 @@ onBeforeUnmount(() => {
     </div>
 
     <LoginForm />
+
+    <!-- 校徽-->
+    <!-- <img class="ynu-logo" src="/YnuLogo.svg" alt="Yunnan University" /> -->
   </div>
 </template>
 
@@ -111,6 +114,17 @@ onBeforeUnmount(() => {
 .brand-logo img {
   width: 50px;
   height: 50px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+/* 校徽：固定在登录页左下角，与左上角品牌区对称 */
+.ynu-logo {
+  position: absolute;
+  bottom: 24px;
+  right: 2vw;
+  z-index: 1;
+  width: 90px;
+  height: 90px;
   object-fit: contain;
   filter: brightness(0) invert(1);
 }

@@ -27,22 +27,25 @@ const recentActivities = [
 </script>
 
 <template>
-  <!-- 整体左右两栏：左 15/24 放看板主体，右 9/24 放动态与排行 -->
   <el-main class="home-main">
     <el-row :gutter="16" class="home-columns">
       <!-- 左列 -->
       <el-col :xs="24" :md="17">
         <div class="left-column">
-          <!-- 上：统计卡，四张独立卡片，左列全宽 -->
-          <el-row :gutter="16" class="stat-row">
-            <el-col v-for="s in stats" :key="s.title" :xs="12" :sm="12" :md="6">
-              <el-card class="stat-card" shadow="never">
+          <!-- 上：一整条主题色统计条，四项等分横排 -->
+          <div class="stat-strip">
+            <div v-for="s in stats" :key="s.title" class="stat-item">
+              <span class="stat-icon-circle">
                 <el-icon class="stat-icon"><component :is="s.icon" /></el-icon>
-                <div class="stat-value">{{ s.value }}</div>
+              </span>
+              <div class="stat-copy">
                 <div class="stat-title">{{ s.title }}</div>
-              </el-card>
-            </el-col>
-          </el-row>
+                <div class="stat-value">
+                  {{ s.value }}<span class="stat-trend">↑</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <!-- 下：左侧窄列（趋势 + 标签云上下堆叠）9 / 右侧宽块（分类分布）15 -->
           <el-row :gutter="16" class="lower-row">
@@ -121,29 +124,90 @@ const recentActivities = [
   gap: 16px;
   height: 100%;
 }
-/* 统计卡：四张独立卡片，图标 + 数值 + 标签三段式 */
-.stat-card {
-  height: 100%;
+/* 统计条：整条主题色背景，四项等分横排，竖线分隔 */
+.stat-strip {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  min-height: 76px;
+  background: var(--vwh-primary);
+  color: var(--vwh-surface);
 }
-.stat-card :deep(.el-card__body) {
-  padding: 18px 20px;
+/* 背景纹理层：半透明黑色鳞片直接叠在深蓝上，不改变主色与白色文字 */
+.stat-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/black-scales.png') repeat center center / 80px 80px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.stat-item {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+}
+/* 分隔线：固定尺寸保证四条一致；两端渐细渐隐，呈笔锋收束感 */
+.stat-item + .stat-item::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 38px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%);
+}
+/* 圆形图标底：半透明白，与整条背景融合 */
+.stat-icon-circle {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .stat-icon {
-  font-size: 26px;
-  color: var(--vwh-primary);
-  display: block;
-  margin-bottom: 8px;
+  font-size: 20px;
+  color: var(--vwh-surface);
 }
-.stat-value {
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--vwh-text);
-  line-height: 1.1;
-  margin-bottom: 6px;
+.stat-copy {
+  min-width: 0;
 }
 .stat-title {
   font-size: 13px;
-  color: var(--vwh-text-secondary);
+  line-height: 1.3;
+  color: var(--vwh-surface);
+  opacity: 0.9;
+  white-space: nowrap;
+}
+.stat-value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--vwh-surface);
+}
+.stat-trend {
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 2px;
+  opacity: 0.85;
 }
 /* 左列下部：弹性填充剩余高度（不再写死 400px），左侧两卡堆叠、右侧大块跨两行 */
 .lower-row {
