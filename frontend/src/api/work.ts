@@ -64,17 +64,17 @@ export function deleteWork(id: number): Promise<null> {
   return request.delete(`/works/${id}`) as unknown as Promise<null>
 }
 
-// 3.3.7 浏览量上报
-export function reportWorkView(id: number): Promise<null> {
-  return request.post(`/works/${id}/view`) as unknown as Promise<null>
+// 3.3.7 浏览量上报，返回最新浏览量
+export function reportWorkView(id: number): Promise<number> {
+  return request.post(`/works/${id}/view`) as unknown as Promise<number>
 }
 
-// 3.3.8 点赞
-export function likeWork(id: number): Promise<null> {
-  return request.post(`/works/${id}/like`) as unknown as Promise<null>
+// 3.3.8 点赞，返回最新点赞数
+export function likeWork(id: number): Promise<number> {
+  return request.post(`/works/${id}/like`) as unknown as Promise<number>
 }
 
-// 3.3.9 取消点赞
-export function unlikeWork(id: number): Promise<null> {
-  return request.delete(`/works/${id}/like`) as unknown as Promise<null>
+// 3.3.9 取消点赞，返回最新点赞数
+export function unlikeWork(id: number): Promise<number> {
+  return request.delete(`/works/${id}/like`) as unknown as Promise<number>
 }

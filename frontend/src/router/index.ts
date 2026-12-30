@@ -34,8 +34,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'work/:id',
         name: 'work-detail',
-        component: () => import('@/views/ModulePlaceholder.vue'),
-        props: { title: '作品详情' },
+        component: () => import('@/views/WorkDetailView.vue'),
         meta: { title: '作品详情' },
       },
       {
@@ -47,22 +46,19 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'score',
         name: 'score',
-        component: () => import('@/views/ModulePlaceholder.vue'),
-        props: { title: '评分管理' },
+        component: () => import('@/views/ScoreView.vue'),
         meta: { title: '评分管理' },
       },
       {
         path: 'comment',
         name: 'comment',
-        component: () => import('@/views/ModulePlaceholder.vue'),
-        props: { title: '评论管理' },
+        component: () => import('@/views/CommentView.vue'),
         meta: { title: '评论管理' },
       },
       {
         path: 'resource',
         name: 'resource',
-        component: () => import('@/views/ModulePlaceholder.vue'),
-        props: { title: '资源管理' },
+        component: () => import('@/views/ResourceView.vue'),
         meta: { title: '资源管理' },
       },
       {

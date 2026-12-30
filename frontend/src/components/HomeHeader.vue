@@ -132,7 +132,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 15px;
-  margin-right: 32px;
+  margin-right: 20px;
 }
 .service-entry,
 .present-entry {
@@ -253,9 +253,21 @@ onMounted(async () => {
   object-fit: contain;
 }
 .header-user {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-left: 20px;
+}
+.header-user::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.5px;
+  height: 25px;
+  background: var(--vwh-border);
 }
 .user-avatar {
   background: var(--vwh-primary);

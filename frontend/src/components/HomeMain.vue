@@ -1,23 +1,34 @@
 <script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
 import { Files, Clock, CircleCheck, Star } from '@element-plus/icons-vue'
+import { getDashboardStatistics } from '@/api/dashboard'
+import type { Dashboard } from '@/types'
 
-/* 以下是布局占位用的静态数据，仅用于展示结构，后续再接真实接口 */
-const stats = [
-  { title: '作品总数', value: 128, icon: Files },
-  { title: '待审核', value: 12, icon: Clock },
-  { title: '已通过', value: 96, icon: CircleCheck },
-  { title: '优秀作品', value: 20, icon: Star },
-]
+const dashboard = ref<Dashboard | null>(null)
 
-const hotRanking = [
-  { title: '智能校园助手', views: 1234 },
-  { title: '可视化数据看板', views: 980 },
-  { title: '诗词小程序', views: 760 },
-]
+onMounted(async () => {
+  try {
+    dashboard.value = await getDashboardStatistics()
+  } catch {
+    // 拦截器已弹错误提示，界面保留 0 值而不崩
+  }
+})
 
-const hotTags = ['Web', 'Vue', '小程序', '数据可视化', 'AI']
+/* 统计条四项由 3.8.1 /api/dashboard/statistics 驱动 */
+const stats = computed(() => [
+  { title: '作品总数', value: dashboard.value?.workTotal ?? 0, icon: Files },
+  { title: '待审核', value: dashboard.value?.pendingCount ?? 0, icon: Clock },
+  { title: '已通过', value: dashboard.value?.passedCount ?? 0, icon: CircleCheck },
+  { title: '优秀作品', value: dashboard.value?.excellentCount ?? 0, icon: Star },
+])
 
-/* 最近动态占位数据，接真实接口前仅用于展示时间线结构 */
+const hotRanking = computed(() =>
+  (dashboard.value?.hotRanking ?? []).map((item) => ({ title: item.title, views: item.viewCount })),
+)
+
+const hotTags = computed(() => (dashboard.value?.tagCloud ?? []).map((item) => item.name))
+
+/* 最近动态占位数据：契约暂无对应接口，仅用于展示时间线结构 */
 const recentActivities = [
   { time: '10:24', content: '张三 提交了作品「智能校园助手」' },
   { time: '09:18', content: '作品「可视化数据看板」已通过审核' },
