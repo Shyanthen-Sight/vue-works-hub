@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.tieedenn.backend.mapper.NoticeReadMapper">
+
+    <insert id="insertIgnore">
+        INSERT IGNORE INTO notice_read (notice_id, user_id)
+        VALUES (#{noticeId}, #{userId})
+    </insert>
+
+    <select id="selectReaders" resultType="com.tieedenn.backend.vo.NoticeReaderVO">
+        SELECT u.id AS userId, u.username, u.real_name AS realName,
+               CASE WHEN nr.id IS NULL THEN 0 ELSE 1 END AS confirmed,
+               nr.confirm_time AS confirmTime
+        FROM sys_user u
+        LEFT JOIN notice_read nr ON nr.notice_id = #{noticeId} AND nr.user_id = u.id
+        <where>
+            <if test="confirmed != null">
+                <choose>
+                    <when test="confirmed">nr.id IS NOT NULL</when>
+                    <otherwise>nr.id IS NULL</otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY u.id ASC
+    </select>
+
+</mapper>

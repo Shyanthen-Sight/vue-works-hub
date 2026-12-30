@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.tieedenn.backend.mapper.NoticeAttachmentMapper">
+
+    <select id="selectByNoticeId" resultType="com.tieedenn.backend.vo.NoticeAttachmentVO">
+        SELECT file_id AS fileId, file_name AS fileName, `type`, `size`
+        FROM notice_attachment
+        WHERE notice_id = #{noticeId}
+        ORDER BY id ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO notice_attachment (notice_id, file_id, file_name, `type`, `size`)
+        VALUES (#{noticeId}, #{fileId}, #{fileName}, #{type}, #{size})
+    </insert>
+
+    <delete id="deleteByNoticeId">
+        DELETE FROM notice_attachment WHERE notice_id = #{noticeId}
+    </delete>
+
+</mapper>

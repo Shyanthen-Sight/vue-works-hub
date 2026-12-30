@@ -5,18 +5,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.test.context.ActiveProfiles;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 资源与上下文加载测试：
  * 验证 application.yml、@Value 注入、mapper/*.xml 与 Mapper 接口的绑定、db/init.sql 存在以及数据库能连通。
- * 只读，不写入任何数据；当前复用开发库 vue_works_hub，建好 vue_works_hub_test 后可加 @ActiveProfiles("test") 切换。
+ * 只读，不写入任何数据；通过 @ActiveProfiles("test") 连接独立测试库 vue_works_hub_test。
  */
+@ActiveProfiles("test")
 @SpringBootTest
 class BackendContextTest {
 
@@ -26,12 +30,16 @@ class BackendContextTest {
     @Autowired
     DataSource dataSource;
 
+    @Autowired
+    SqlSessionFactory sqlSessionFactory;
+
     @Value("${file.upload-path}")
     String uploadPath;
 
     private static final String[] MAPPERS = {
             "UserMapper", "TaskMapper", "WorkMapper", "WorkTagMapper", "WorkLikeMapper",
-            "CommentMapper", "CategoryMapper", "TagMapper", "ScoreRecordMapper", "FileMetaMapper"
+            "CommentMapper", "CategoryMapper", "TagMapper", "ScoreRecordMapper", "FileMetaMapper",
+            "NoticeMapper", "NoticeReadMapper", "NoticeAttachmentMapper"
     };
 
     @Test
@@ -50,6 +58,18 @@ class BackendContextTest {
             assertTrue(ctx.containsBean(beanName), "缺少 Mapper Bean: " + mapper);
         }
         assertTrue(new ClassPathResource("db/init.sql").exists(), "缺少 db/init.sql");
+    }
+
+    @Test
+    void allMapperMethodsHaveStatements() throws Exception {
+        var configuration = sqlSessionFactory.getConfiguration();
+        for (String mapper : MAPPERS) {
+            Class<?> type = Class.forName("com.tieedenn.backend.mapper." + mapper);
+            for (var method : type.getDeclaredMethods()) {
+                String statement = type.getName() + "." + method.getName();
+                assertTrue(configuration.hasStatement(statement), "缺少 SQL 绑定: " + statement);
+            }
+        }
     }
 
     @Test

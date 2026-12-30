@@ -7,8 +7,9 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/vue_works_hub?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: vwh
-    password: Vwh@2026!
+    username: ${DB_USERNAME:vwh}
+    # 密码不写死在仓库里，启动时通过环境变量 DB_PASSWORD 提供
+    password: ${DB_PASSWORD}
   servlet:
     multipart:
       enabled: true
