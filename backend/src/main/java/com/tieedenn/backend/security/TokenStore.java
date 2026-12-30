@@ -40,4 +40,11 @@ public class TokenStore {
             store.remove(token);
         }
     }
+
+    public void revokeByUserId(Long userId) {
+        if (userId == null) {
+            return;
+        }
+        store.entrySet().removeIf(e -> userId.equals(e.getValue().userId()));
+    }
 }

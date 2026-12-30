@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tieedenn.backend.mapper.LoginLogMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO login_log (user_id, username, real_name, role, `type`, success, msg, ip)
+        VALUES (#{userId}, #{username}, #{realName}, #{role}, #{type}, #{success}, #{msg}, #{ip})
+    </insert>
+
+    <select id="selectPage" resultType="com.tieedenn.backend.vo.LoginLogVO">
+        SELECT id, user_id, username, real_name, role, `type`, success, msg, ip, create_time
+        FROM login_log
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%') OR real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="type != null and type != ''">AND `type` = #{type}</if>
+            <if test="success != null">AND success = #{success}</if>
+            <if test="startTime != null and startTime != ''">AND create_time &gt;= #{startTime}</if>
+            <if test="endTime != null and endTime != ''">AND create_time &lt;= #{endTime}</if>
+        </where>
+        ORDER BY create_time DESC, id DESC
+    </select>
+
+</mapper>

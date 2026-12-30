@@ -49,6 +49,20 @@ class TokenStoreTest {
     }
 
     @Test
+    void revokeByUserId_removesAllTokensOfThatUserOnly() {
+        String t1 = tokenStore.issue(1L, "u1", "U1", "admin");
+        String t2 = tokenStore.issue(1L, "u1", "U1", "admin");
+        String t3 = tokenStore.issue(2L, "u2", "U2", "student");
+
+        tokenStore.revokeByUserId(1L);
+
+        assertNull(tokenStore.get(t1));
+        assertNull(tokenStore.get(t2));
+        assertNotNull(tokenStore.get(t3));
+        assertDoesNotThrow(() -> tokenStore.revokeByUserId(null));
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void expiredEntry_returnsNullAndIsRemoved() throws Exception {
         Field field = TokenStore.class.getDeclaredField("store");

@@ -4,7 +4,7 @@ import com.tieedenn.backend.common.Result;
 import com.tieedenn.backend.dto.LoginDTO;
 import com.tieedenn.backend.service.AuthService;
 import com.tieedenn.backend.vo.LoginUserVO;
-import org.springframework.beans.factory.annotation.Value;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -18,13 +18,14 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public Result<LoginUserVO> login(@RequestBody LoginDTO dto){
-        return Result.success(authService.login(dto));
+    public Result<LoginUserVO> login(@RequestBody LoginDTO dto, HttpServletRequest request){
+        return Result.success(authService.login(dto, request));
     }
 
     @PostMapping("/logout")
-    public Result<Void> logout(@RequestHeader(value = "Authorization", required = false) String header) {
-        authService.logout(header);
+    public Result<Void> logout(@RequestHeader(value = "Authorization", required = false) String header,
+                               HttpServletRequest request) {
+        authService.logout(header, request);
         return Result.success();
     }
 

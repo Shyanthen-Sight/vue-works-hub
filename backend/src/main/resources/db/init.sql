@@ -264,3 +264,43 @@ CREATE TABLE IF NOT EXISTS notice_attachment (
                                                  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '关联时间',
                                                  PRIMARY KEY (id), KEY idx_notice (notice_id), KEY idx_file (file_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '公告附件关联表';
+
+CREATE TABLE IF NOT EXISTS login_log (
+    id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    user_id     BIGINT       NULL COMMENT '用户ID，登录失败时为 NULL',
+    username    VARCHAR(50)  NOT NULL DEFAULT '' COMMENT '登录账号（失败时为尝试的账号）',
+    real_name   VARCHAR(50)  NULL COMMENT '真实姓名，失败时为 NULL',
+    role        VARCHAR(20)  NULL COMMENT 'student/admin，失败时为 NULL',
+    `type`      VARCHAR(20)  NOT NULL COMMENT 'login/logout',
+    success     TINYINT(1)   NOT NULL DEFAULT 1 COMMENT '1成功 0失败',
+    msg         VARCHAR(255) NOT NULL DEFAULT 'success' COMMENT '该次 Result.msg',
+    ip          VARCHAR(64)  NULL COMMENT '客户端IP',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '时间',
+    PRIMARY KEY (id),
+    KEY idx_type_time (`type`, create_time),
+    KEY idx_username (username)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '登录日志';
+
+CREATE TABLE IF NOT EXISTS operation_log (
+    id          BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
+    user_id     BIGINT        NOT NULL COMMENT '操作人ID',
+    username    VARCHAR(50)   NOT NULL COMMENT '操作人账号',
+    real_name   VARCHAR(50)   NULL COMMENT '操作人姓名',
+    role        VARCHAR(20)   NULL COMMENT '操作人角色',
+    module      VARCHAR(20)   NOT NULL COMMENT '任务/作品/文件/评论/分类标签/评分/公告/角色',
+    action      VARCHAR(50)   NOT NULL COMMENT '中文动作描述',
+    method      VARCHAR(10)   NOT NULL COMMENT 'POST/PUT/DELETE',
+    uri         VARCHAR(255)  NOT NULL COMMENT '不含查询串的路径',
+    params      VARCHAR(4000) NULL COMMENT 'query+body 合并脱敏后的 JSON',
+    success     TINYINT(1)    NOT NULL DEFAULT 0 COMMENT 'httpStatus=200 且 code=1 才为 1',
+    code        INT           NOT NULL DEFAULT 0 COMMENT '该次 Result.code',
+    msg         VARCHAR(255)  NULL COMMENT '该次 Result.msg',
+    http_status INT           NOT NULL DEFAULT 200 COMMENT 'HTTP 状态码',
+    duration_ms BIGINT        NOT NULL DEFAULT 0 COMMENT '耗时毫秒',
+    ip          VARCHAR(64)   NULL COMMENT '客户端IP',
+    create_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '时间',
+    PRIMARY KEY (id),
+    KEY idx_module_time (module, create_time),
+    KEY idx_operator (username),
+    KEY idx_success (success)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT '操作日志';

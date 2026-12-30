@@ -30,7 +30,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
         String path = request.getRequestURI();
-        if (path.endsWith("/login") || path.equals("/error")) {
+        if (path.equals("/api/login") || path.equals("/error")) {
             return true;
         }
 

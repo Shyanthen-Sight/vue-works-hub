@@ -73,6 +73,13 @@ class AuthInterceptorTest {
     }
 
     @Test
+    void logsLoginPath_requiresAuth() throws Exception {
+        when(request.getRequestURI()).thenReturn("/api/logs/login");
+        assertFalse(interceptor.preHandle(request, response, handler("adminOnly")));
+        verify(response).setStatus(401);
+    }
+
+    @Test
     void nonHandlerMethod_passes() throws Exception {
         assertTrue(interceptor.preHandle(request, response, new Object()));
     }

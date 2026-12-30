@@ -39,7 +39,8 @@ class BackendContextTest {
     private static final String[] MAPPERS = {
             "UserMapper", "TaskMapper", "WorkMapper", "WorkTagMapper", "WorkLikeMapper",
             "CommentMapper", "CategoryMapper", "TagMapper", "ScoreRecordMapper", "FileMetaMapper",
-            "NoticeMapper", "NoticeReadMapper", "NoticeAttachmentMapper"
+            "NoticeMapper", "NoticeReadMapper", "NoticeAttachmentMapper",
+            "LoginLogMapper", "OperationLogMapper"
     };
 
     @Test
